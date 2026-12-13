@@ -12,7 +12,6 @@ const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", websi
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
-const LINE = "#d9d9de";
 const SIZE = 52;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -33,6 +32,12 @@ function initials(name, own = "") {
   if (!words.length) return "";
   const first = (w) => Array.from(w)[0];
   return (first(words[0]) + (words.length > 1 ? first(words.at(-1)) : "")).toLocaleUpperCase();
+}
+
+// The line: the chosen colour, faded towards white, so it echoes the square without competing.
+function tint(hex, amount = 0.28) {
+  const mix = (i) => Math.round(255 + (parseInt(hex.slice(i, i + 2), 16) - 255) * amount).toString(16).padStart(2, "0");
+  return `#${mix(1)}${mix(3)}${mix(5)}`;
 }
 
 // White or ink on the square, whichever reads better (WCAG luminance).
@@ -71,13 +76,13 @@ function render(input) {
   const fontSize = { 1: 22, 2: 18, 3: 15 }[Array.from(mark).length];
   // The square sits in its own table so a tall text column cannot stretch it.
   const square = mark
-    ? `<td width="${SIZE}" valign="top" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
+    ? `<td width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
       `<td width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
       `</tr></table></td>` +
-      (rows.length ? `<td width="16" style="width:16px;font-size:0;line-height:0;">&nbsp;</td>` : "")
+      (rows.length ? `<td width="18" style="width:18px;font-size:0;line-height:0;">&nbsp;</td>` : "")
     : "";
   const text = rows.length
-    ? `<td valign="top" style="${mark ? `border-left:1px solid ${LINE};padding-left:16px;` : ""}">${rows.join("")}</td>`
+    ? `<td valign="middle" style="${mark ? `border-left:1px solid ${tint(d.color)};padding-left:18px;` : ""}">${rows.join("")}</td>`
     : "";
 
   return {
@@ -86,4 +91,4 @@ function render(input) {
   };
 }
 
-if (typeof module === "object") module.exports = { render, initials, inkOn, PRESETS, DEFAULTS };
+if (typeof module === "object") module.exports = { render, initials, inkOn, tint, PRESETS, DEFAULTS };

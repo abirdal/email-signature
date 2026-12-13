@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { render, initials, inkOn, DEFAULTS } = require("../signature.js");
+const { render, initials, inkOn, tint, DEFAULTS } = require("../signature.js");
 
 const full = { name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", phone: "+1 555 010 0100", email: "deniz@example.com", website: "example.com" };
 
@@ -32,11 +32,17 @@ test("full signature: tables and inline styles only", () => {
   assert.match(html, /^<table [^>]*role="presentation"/);
   assert.doesNotMatch(html, /<style|class=|<script|<img/);
   assert.match(html, /bgcolor="#1f6f5c"/);
-  assert.match(html, /border-left:1px solid #d9d9de/);
+  assert.match(html, /border-left:1px solid #c0d7d1/);
   assert.match(html, />DA<\/td>/);
   assert.match(html, /href="tel:\+15550100100"/);
   assert.match(html, /href="mailto:deniz@example.com"/);
   assert.match(html, /href="https:\/\/example.com"[^>]*>example.com</);
+});
+
+test("line is a soft tint of the colour", () => {
+  assert.equal(tint("#1f6f5c"), "#c0d7d1");
+  assert.equal(tint("#000000"), "#b8b8b8");
+  assert.equal(tint("#ffffff"), "#ffffff");
 });
 
 test("plain text version", () => {
