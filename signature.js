@@ -58,6 +58,9 @@ function link(kind, v) {
 }
 
 // keyed: the preview marks each line (data-k) so it can animate lines in and out. The copied HTML never has them.
+// Even line heights: the centred square then always rests on a whole pixel, so it never snaps the last half pixel late.
+const lineHeight = (size) => Math.ceil((size + 6) / 2) * 2;
+
 function render(input, keyed = false) {
   const d = clean(input);
   const mark = initials(d.name, d.initials);
@@ -67,7 +70,7 @@ function render(input, keyed = false) {
   // Who you are on top, how to reach you below, one item per line.
   const key = (k) => (keyed ? ` data-k="${k}"` : "");
   const row = (k, size, color, content, bold) =>
-    `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${size + 6}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
+    `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${lineHeight(size)}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
   const who = [d.name && row("name", 15, INK, esc(d.name), true), role && row("role", 13, MUTED, esc(role))].filter(Boolean);
   const reach = links.map(([k, h, t]) => row(k, 13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
   const gap = who.length && reach.length ? [`<div${key("gap")} style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];

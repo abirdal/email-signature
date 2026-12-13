@@ -51,6 +51,11 @@ test("line keys only in the preview, never in the copy", () => {
   assert.deepEqual(keys, ["name", "role", "gap", "phone", "email", "website"]);
 });
 
+test("line heights are even, so the centred square sits on whole pixels", () => {
+  const heights = [...render(full).html.matchAll(/line-height:(\d+)px;[^"]*color/g)].map((m) => +m[1]);
+  assert.ok(heights.length >= 5 && heights.every((h) => h % 2 === 0), heights.join(","));
+});
+
 test("plain text version", () => {
   assert.equal(render(full).text, "Deniz Arslan\nOperations Manager, Kestrel Studio\n+1 555 010 0100\ndeniz@example.com\nexample.com");
 });
