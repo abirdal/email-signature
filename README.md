@@ -10,10 +10,10 @@ Fill in your details, copy, paste into your mail app. Done.
 ## How it looks
 
 A square with your initials, a thin line in a soft tint of the same colour, then your name and title, with your contact details below.
-You pick the colour of the square. Leave a field empty and it stays out of the signature.
+You pick the colour of the square (black by default). Leave a field empty and it stays out of the signature.
 
-Prefer your own logo? Choose **Image** and paste a link to it (an `https://` PNG or JPG on your own website).
-Mail apps load it from that link, so nothing is uploaded here. The logo is sized to fit 120 × 52 and is never enlarged.
+Prefer your own logo? Choose **Image** and pick a PNG, JPG or SVG. Your browser resizes it and embeds it in the signature,
+so it is never uploaded anywhere. The logo fits 120 × 52, is never enlarged, and is stored at twice that size to stay sharp.
 
 ## Run it
 

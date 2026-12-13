@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; base-uri 'none'">
 <title>Email Signature</title>
 <meta name="description" content="An email signature that looks right in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.">
 <meta name="theme-color" content="#000000">
@@ -38,8 +38,8 @@
       <label class="row" data-mark="initials"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
       <div class="row" data-mark="logo"><span id="image-label">Image</span>
         <div class="pick">
-          <input name="logo" aria-labelledby="image-label" type="url" inputmode="url" placeholder="Choose a file or paste a link" spellcheck="false" autocapitalize="off" autocomplete="off">
-          <button type="button" class="choose" id="choose">Choose</button>
+          <label class="file" for="file" id="file-name"></label>
+          <button type="button" class="choose" id="choose" aria-describedby="image-label">Choose</button>
           <input type="file" id="file" accept="image/*" hidden>
         </div>
         <small id="logo-note"></small>
@@ -67,7 +67,7 @@
     <div class="actions">
       <button class="btn primary" id="copy" type="button"><span>Copy signature</span><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Copied</span></button>
       <button class="btn ghost" id="copy-html" type="button"><span>Copy HTML</span><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Copied</span></button>
-      <button class="btn ghost round" id="reset" type="button" aria-label="Reset" title="Reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.32-3.18M4.5 2.5v2.6h2.6"/></svg></button>
+      <button class="btn ghost round" id="reset" type="button" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.19 5.24A7 7 0 1 1 5.24 10.19"/><path d="M12.96 3.64 10.19 5.24 11.79 8.01"/></svg></button>
       <span class="status" id="status" role="status"></span>
     </div>
 

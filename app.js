@@ -38,40 +38,30 @@ for (const [value, label] of MORE) {
 
 function fill() {
   for (const input of form.querySelectorAll("input[name]:not([type=radio])")) input.value = state[input.name];
-  form.elements.logo.value = state.logo.startsWith("data:") ? state.logoName : state.logo; // a file shows its name
 }
 fill();
 
 form.addEventListener("input", (e) => {
-  if (!e.target.name || e.target.name === "logo") return; // the picker and the logo link have their own handlers
+  if (!e.target.name) return; // the picker's own fields have their own handlers
   state[e.target.name] = e.target.value;
   update();
 });
 
-// Logo image: a file, made into a small PNG here and embedded in the signature, or a link to an image on your own site.
-const logoInput = form.elements.logo;
+// Logo: an image file, made into a small PNG here and embedded in the signature. Nothing is uploaded anywhere.
 const fileInput = document.getElementById("file");
+const fileName = document.getElementById("file-name");
 const choose = document.getElementById("choose");
-const logoRow = logoInput.closest(".row");
+const logoRow = fileInput.closest(".row");
 const note = document.getElementById("logo-note");
-const HINT = "Choose your logo, drop it here, or paste a link.";
-const isFile = () => state.logo.startsWith("data:");
-let probe;
 
 choose.addEventListener("click", () => {
-  if (!isFile()) return fileInput.click();
-  logoInput.value = "";
+  if (!state.logo) return fileInput.click();
   use("");
-  tell(HINT);
-  logoInput.focus();
+  tell("");
 });
 fileInput.addEventListener("change", () => {
   if (fileInput.files[0]) readFile(fileInput.files[0]);
   fileInput.value = "";
-});
-logoInput.addEventListener("paste", (e) => {
-  const file = e.clipboardData?.files[0];
-  if (file) { e.preventDefault(); readFile(file); }
 });
 logoRow.addEventListener("dragover", (e) => { e.preventDefault(); logoRow.classList.add("drop"); });
 logoRow.addEventListener("dragleave", () => logoRow.classList.remove("drop"));
@@ -107,7 +97,6 @@ async function readFile(file) {
     for (let i = 3; i < pixels.length && opaque; i += 4) opaque = pixels[i] === 255;
     const png = canvas.toDataURL("image/png");
     const jpeg = opaque && canvas.toDataURL("image/jpeg", 0.92);
-    logoInput.value = file.name;
     use(jpeg && jpeg.length < png.length ? jpeg : png, canvas.width, canvas.height, file.name);
     const shown = preview.querySelector("img");
     tell(shown && canvas.width < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
@@ -116,29 +105,6 @@ async function readFile(file) {
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-logoInput.addEventListener("input", () => {
-  clearTimeout(probe);
-  probe = setTimeout(checkLogo, 300);
-});
-function checkLogo() {
-  const url = logoInput.value.trim();
-  if (!url) return use(""), tell(HINT);
-  if (!/^https:\/\//i.test(url)) return use(""), tell("Use a link that starts with https://", true);
-  if (/\.svg([?#]|$)/i.test(url)) return use(""), tell("Use a PNG or JPG. Outlook and Gmail don’t show SVG.", true);
-  const img = new Image();
-  img.onload = () => {
-    if (logoInput.value.trim() !== url) return;
-    use(url, img.naturalWidth, img.naturalHeight);
-    const shown = preview.querySelector("img");
-    tell(shown && img.naturalWidth < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
-  };
-  img.onerror = () => {
-    if (logoInput.value.trim() !== url) return;
-    use("");
-    tell("Couldn’t load an image from this link.", true);
-  };
-  img.src = url;
 }
 function tell(text, warn = false) {
   note.textContent = text;
@@ -223,7 +189,7 @@ reset.addEventListener("click", () => {
   showPicker(false);
   fill();
   update();
-  tell(HINT);
+  tell("");
   if (!calm.matches) reset.firstElementChild.animate({ transform: ["rotate(0)", "rotate(-360deg)"] }, { duration: 600, easing: EASE });
 });
 
@@ -241,8 +207,9 @@ function update(animate = true) {
     glide(before, measure());
   }
   form.elements.initials.placeholder = initials(state.name);
-  logoInput.readOnly = isFile();
-  choose.textContent = isFile() ? "Remove" : "Choose";
+  fileName.textContent = state.logo ? state.logoName || "Logo" : "PNG, JPG or SVG";
+  fileName.classList.toggle("empty", !state.logo);
+  choose.textContent = state.logo ? "Remove" : "Choose";
   for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
   for (const row of form.querySelectorAll("[data-mark]")) row.hidden = row.dataset.mark !== state.mark;
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;
@@ -390,4 +357,3 @@ for (const tab of document.querySelectorAll("[data-tab]")) {
 }
 
 update(false);
-tell(state.logo ? "" : HINT);

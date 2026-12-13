@@ -31,8 +31,8 @@ test("full signature: tables and inline styles only", () => {
   const { html } = render(full);
   assert.match(html, /^<table [^>]*role="presentation"/);
   assert.doesNotMatch(html, /<style|class=|<script|<img/);
-  assert.match(html, /bgcolor="#1f6f5c"/);
-  assert.match(html, /border-left:1px solid #9abeb6/);
+  assert.match(html, /bgcolor="#1d1d1f"/); // Graphite, the first colour, is the default
+  assert.match(html, /border-left:1px solid #99999a/);
   assert.match(html, />DA<\/td>/);
   assert.match(html, /href="tel:\+15550100100"/);
   assert.match(html, /href="mailto:deniz@example.com"/);
@@ -110,13 +110,14 @@ test("odd input does not throw", () => {
   assert.doesNotThrow(() => render({ name: 42, title: {}, color: null }));
 });
 
-const logo = { ...full, mark: "logo", logo: "https://example.com/logo.png", logoW: 400, logoH: 100 };
+const PNG = "data:image/png;base64,iVBORw0KGgo+/=";
+const logo = { ...full, mark: "logo", logo: PNG, logoW: 400, logoH: 100 };
 
 test("logo: an image with fixed size instead of the square", () => {
   const { html } = render(logo);
-  assert.match(html, /<img src="https:\/\/example\.com\/logo\.png" width="120" height="30" alt="Kestrel Studio" style="display:block;width:120px;height:30px;border:0;outline:none;">/);
+  assert.match(html, /<img src="data:image\/png;base64,iVBORw0KGgo\+\/=" width="120" height="30" alt="Kestrel Studio" style="display:block;width:120px;height:30px;border:0;outline:none;">/);
   assert.doesNotMatch(html, /bgcolor/);
-  assert.match(html, /border-left:1px solid #9abeb6/); // the line still takes the colour
+  assert.match(html, /border-left:1px solid #99999a/); // the line still takes the colour
 });
 
 test("logo: fits 120x52, never enlarged, even height", () => {
@@ -136,12 +137,11 @@ test("logo: an uploaded PNG or JPEG is embedded as is", () => {
   }
 });
 
-test("logo: only an https link or an embedded PNG/JPEG with a known size is used", () => {
-  for (const bad of ["http://example.com/a.png", "javascript:alert(1)", "data:image/svg+xml;base64,AAAA", "data:text/html;base64,AAAA", 'data:image/png;base64,AA"><script>', "//example.com/a.png", ""])
+test("logo: only an embedded PNG/JPEG with a known size is used", () => {
+  for (const bad of ["https://example.com/a.png", "http://example.com/a.png", "javascript:alert(1)", "data:image/svg+xml;base64,AAAA", "data:text/html;base64,AAAA", 'data:image/png;base64,AA"><script>', "//example.com/a.png", ""])
     assert.doesNotMatch(render({ ...logo, logo: bad }).html, /<img/, bad);
   assert.doesNotMatch(render({ ...logo, logoW: 0 }).html, /<img/);
   assert.doesNotMatch(render({ ...logo, logoW: "x" }).html, /<img/);
-  assert.match(render({ ...logo, logo: 'https://e.com/a.png?x="><script>' }).html, /src="https:\/\/e\.com\/a\.png\?x=&quot;&gt;&lt;script&gt;"/);
 });
 
 test("logo: alt falls back to the name; initials mode ignores the logo", () => {

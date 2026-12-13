@@ -8,7 +8,7 @@ const PRESETS = [
   ["#b4532a", "Clay"],
   ["#7a2e3b", "Wine"],
 ];
-const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", color: "#1f6f5c", mark: "initials", logo: "", logoName: "", logoW: 0, logoH: 0 };
+const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", color: "#1d1d1f", mark: "initials", logo: "", logoName: "", logoW: 0, logoH: 0 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
@@ -73,8 +73,8 @@ function logoSize(w, h) {
 
 function render(input, keyed = false) {
   const d = clean(input);
-  // The image is an https link (mail apps fetch it from there) or a PNG/JPEG made in the browser and embedded. Its size must be known.
-  const image = d.mark === "logo" && /^(https:\/\/\S+|data:image\/(png|jpeg);base64,[a-z0-9+/=]+)$/i.test(d.logo) && d.logoW && d.logoH;
+  // The logo is a PNG/JPEG made in the browser and embedded in the signature. Its size must be known.
+  const image = d.mark === "logo" && /^data:image\/(png|jpeg);base64,[a-z0-9+/=]+$/i.test(d.logo) && d.logoW && d.logoH;
   const mark = d.mark === "logo" ? "" : initials(d.name, d.initials);
   const role = [d.title, d.company].filter(Boolean).join(", ");
   const links = ["phone", "email", "website"].filter((k) => d[k]).map((k) => [k, ...link(k, d[k])]);
