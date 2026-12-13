@@ -48,7 +48,7 @@ test("line is a soft tint of the colour", () => {
 test("line keys only in the preview, never in the copy", () => {
   assert.doesNotMatch(render(full).html, /data-k/);
   const keys = [...render(full, true).html.matchAll(/data-k="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(keys, ["name", "role", "gap", "phone", "email", "website"]);
+  assert.deepEqual(keys, ["mark", "name", "role", "gap", "phone", "email", "website"]);
 });
 
 test("line heights are even, so the centred square sits on whole pixels", () => {
@@ -108,4 +108,41 @@ test("no gap line unless both parts are there", () => {
 test("odd input does not throw", () => {
   assert.doesNotThrow(() => render(null));
   assert.doesNotThrow(() => render({ name: 42, title: {}, color: null }));
+});
+
+const logo = { ...full, mark: "logo", logo: "https://example.com/logo.png", logoW: 400, logoH: 100 };
+
+test("logo: an image with fixed size instead of the square", () => {
+  const { html } = render(logo);
+  assert.match(html, /<img src="https:\/\/example\.com\/logo\.png" width="120" height="30" alt="Kestrel Studio" style="display:block;width:120px;height:30px;border:0;outline:none;">/);
+  assert.doesNotMatch(html, /bgcolor/);
+  assert.match(html, /border-left:1px solid #9abeb6/); // the line still takes the colour
+});
+
+test("logo: fits 120x52, never enlarged, even height", () => {
+  const size = (logoW, logoH) => render({ ...logo, logoW, logoH }).html.match(/width="(\d+)" height="(\d+)"/).slice(1).join("x");
+  assert.equal(size(100, 100), "52x52");
+  assert.equal(size(1000, 1000), "52x52");
+  assert.equal(size(300, 200), "78x52");
+  assert.equal(size(30, 20), "30x20");
+  assert.equal(size(31, 21), "31x22");
+  assert.equal(size(2000, 100), "120x6");
+});
+
+test("logo: only an https link with a known size is used", () => {
+  for (const bad of ["http://example.com/a.png", "javascript:alert(1)", "data:image/png;base64,AAAA", "//example.com/a.png", ""])
+    assert.doesNotMatch(render({ ...logo, logo: bad }).html, /<img/, bad);
+  assert.doesNotMatch(render({ ...logo, logoW: 0 }).html, /<img/);
+  assert.doesNotMatch(render({ ...logo, logoW: "x" }).html, /<img/);
+  assert.match(render({ ...logo, logo: 'https://e.com/a.png?x="><script>' }).html, /src="https:\/\/e\.com\/a\.png\?x=&quot;&gt;&lt;script&gt;"/);
+});
+
+test("logo: alt falls back to the name; initials mode ignores the logo", () => {
+  assert.match(render({ ...logo, company: "" }).html, /alt="Deniz Arslan"/);
+  assert.doesNotMatch(render({ ...logo, mark: "initials" }).html, /<img/);
+  assert.match(render({ ...logo, mark: "initials" }).html, /bgcolor/);
+  assert.match(render(logo, true).html, /<img data-k="mark"/);
+  assert.match(render({ ...logo, mark: "initials" }, true).html, /<td data-k="mark"/);
+  assert.match(render(logo, true).html, /<td data-c="mark"[^]*<td data-c="gutter"[^]*<td data-c="text"/);
+  assert.doesNotMatch(render(logo).html + render(full).html, /data-[kc]=/);
 });

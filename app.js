@@ -42,11 +42,49 @@ function fill() {
 fill();
 
 form.addEventListener("input", (e) => {
-  if (!e.target.name) return; // the picker's own fields have their own handlers
+  if (!e.target.name || e.target.name === "logo") return; // the picker and the logo link have their own handlers
   state[e.target.name] = e.target.value;
   forgetUndo();
   update();
 });
+
+// Logo: a link to an image on your own site. The browser loads it to learn its size; mail apps load it from there too.
+const logoInput = form.elements.logo;
+const note = document.getElementById("logo-note");
+const HINT = "Right-click your logo on your website, then Copy Image Address.";
+let probe;
+logoInput.addEventListener("input", () => {
+  clearTimeout(probe);
+  probe = setTimeout(checkLogo, 300);
+});
+function checkLogo() {
+  const url = logoInput.value.trim();
+  const use = (logo, w = 0, h = 0) => {
+    Object.assign(state, { logo, logoW: w, logoH: h });
+    forgetUndo();
+    update();
+  };
+  if (!url) return use(""), tell(HINT);
+  if (!/^https:\/\//i.test(url)) return use(""), tell("Use a link that starts with https://", true);
+  if (/\.svg([?#]|$)/i.test(url)) return use(""), tell("Use a PNG or JPG. Outlook and Gmail don’t show SVG.", true);
+  const img = new Image();
+  img.onload = () => {
+    if (logoInput.value.trim() !== url) return;
+    use(url, img.naturalWidth, img.naturalHeight);
+    const shown = preview.querySelector("img");
+    tell(shown && img.naturalWidth < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
+  };
+  img.onerror = () => {
+    if (logoInput.value.trim() !== url) return;
+    use("");
+    tell("Couldn’t load an image from this link.", true);
+  };
+  img.src = url;
+}
+function tell(text, warn = false) {
+  note.textContent = text;
+  note.classList.toggle("warn", warn);
+}
 
 // Picker
 function showPicker(yes) {
@@ -135,6 +173,7 @@ reset.addEventListener("click", () => {
   showPicker(false);
   fill();
   update();
+  tell(state.logo ? "" : HINT);
 });
 function forgetUndo() {
   undo = null;
@@ -150,7 +189,9 @@ function update(animate = true) {
   animate &&= !calm.matches;
   const before = animate && measure();
   morph(preview, Object.assign(document.createElement("template"), { innerHTML: render(state, true).html }).content);
-  preview.classList.toggle("marked", !!preview.querySelector("td[bgcolor]"));
+  const text = preview.querySelector("td[style*=border-left]"); // the divider is drawn along its left edge
+  preview.classList.toggle("marked", !!text);
+  if (text) preview.style.setProperty("--edge", `${text.getBoundingClientRect().left - preview.getBoundingClientRect().left}px`);
   preview.style.setProperty("--line", tint(state.color));
   // Only when the layout really changed: typing more letters must not restart a move that is under way.
   if (animate && moved(before, measure())) {
@@ -158,6 +199,8 @@ function update(animate = true) {
     glide(before, measure());
   }
   form.elements.initials.placeholder = initials(state.name);
+  for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
+  for (const row of form.querySelectorAll("[data-mark]")) row.hidden = row.dataset.mark !== state.mark;
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
   more.classList.toggle("on", !PRESETS.some(([c]) => c === state.color));
@@ -171,7 +214,7 @@ function update(animate = true) {
 function measure() {
   const o = stage.getBoundingClientRect();
   const at = new Map();
-  for (const el of preview.querySelectorAll("[data-k], td[bgcolor]")) {
+  for (const el of preview.querySelectorAll("[data-k]")) {
     const r = el.getBoundingClientRect();
     at.set(el, { x: r.left - o.left, y: r.top - o.top, w: r.width, opacity: getComputedStyle(el).opacity });
   }
@@ -180,7 +223,10 @@ function measure() {
 
 function moved(before, now) {
   if (before.height !== now.height || before.at.size !== now.at.size) return true;
-  for (const [el, r] of now.at) if (!before.at.has(el) || Math.abs(before.at.get(el).y - r.y) > 0.1) return true;
+  for (const [el, r] of now.at) {
+    const was = before.at.get(el);
+    if (!was || Math.abs(was.x - r.x) > 0.1 || Math.abs(was.y - r.y) > 0.1) return true;
+  }
   return false;
 }
 
@@ -193,9 +239,10 @@ function glide(before, after) {
   for (const [el, now] of after.at) {
     const was = before.at.get(el);
     if (!was) el.animate({ opacity: [0, 1], filter: ["blur(3px)", "blur(0px)"] }, { duration: 450, easing: SOFT });
-    else if (Math.abs(was.y - now.y) > 0.1) el.animate({ transform: [`translateY(${was.y - now.y}px)`, "none"] }, move);
+    else if (Math.abs(was.x - now.x) > 0.1 || Math.abs(was.y - now.y) > 0.1)
+      el.animate({ transform: [`translate(${was.x - now.x}px, ${was.y - now.y}px)`, "none"] }, move);
   }
-  for (const [el, was] of before.at) if (!el.isConnected && el.dataset.k) fadeAway(el, was);
+  for (const [el, was] of before.at) if (!el.isConnected) fadeAway(el, was);
 }
 
 // A removed line fades and blurs where it stood, as a copy, while the rest closes the gap.
@@ -209,7 +256,7 @@ function fadeAway(el, was) {
 // Update the preview in place rather than redrawing it: elements keep their identity,
 // so colours glide (CSS transitions) and the glide above knows what moved, came or went.
 function morph(from, to) {
-  if (to.firstElementChild?.dataset.k) return morphLines(from, to);
+  if (keyOf(to.firstElementChild)) return morphKeyed(from, to);
   const old = [...from.childNodes];
   const next = [...to.childNodes];
   next.forEach((node, i) => {
@@ -227,13 +274,14 @@ function morph(from, to) {
   for (const n of old.slice(next.length)) n.remove();
 }
 
-// Lines are matched by their key (name, role, phone…), so a line in the middle can come and go.
-function morphLines(from, to) {
-  const old = new Map([...from.children].map((n) => [n.dataset.k, n]));
+// Lines and cells are matched by their key (name, phone…, mark, text), so one in the middle can come and go.
+const keyOf = (node) => node?.dataset.k || node?.dataset.c;
+function morphKeyed(from, to) {
+  const old = new Map([...from.children].map((n) => [keyOf(n), n]));
   const next = [...to.children];
   next.forEach((node, i) => {
-    let cur = old.get(node.dataset.k);
-    old.delete(node.dataset.k);
+    let cur = old.get(keyOf(node));
+    old.delete(keyOf(node));
     if (cur) {
       copyAttributes(cur, node);
       morph(cur, node);
@@ -291,3 +339,4 @@ for (const tab of document.querySelectorAll("[data-tab]")) {
 }
 
 update(false);
+tell(state.logo ? "" : HINT);

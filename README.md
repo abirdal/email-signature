@@ -12,6 +12,9 @@ Fill in your details, copy, paste into your mail app. Done.
 A square with your initials, a thin line in a soft tint of the same colour, then your name and title, with your contact details below.
 You pick the colour of the square. Leave a field empty and it stays out of the signature.
 
+Prefer your own logo? Choose **Image** and paste a link to it (an `https://` PNG or JPG on your own website).
+Mail apps load it from that link, so nothing is uploaded here. The logo is sized to fit 120 × 52 and is never enlarged.
+
 ## Run it
 
 Open `index.html` in a browser. There is no build step and nothing to install.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; form-action 'none'; base-uri 'none'">
 <title>Email Signature</title>
 <meta name="description" content="An email signature that looks right in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.">
 <meta name="theme-color" content="#000000">
@@ -33,7 +33,11 @@
       <label class="row"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="Optional"></label>
       <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="Optional" spellcheck="false"></label>
       <label class="row"><span>Website</span><input name="website" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
-      <label class="row"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+      <div class="row" role="radiogroup" aria-labelledby="logo-label"><span id="logo-label">Logo</span>
+        <div class="seg"><label><input type="radio" name="mark" value="initials">Initials</label><label><input type="radio" name="mark" value="logo">Image</label></div>
+      </div>
+      <label class="row" data-mark="initials"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+      <label class="row" data-mark="logo"><span>Link</span><input name="logo" type="url" inputmode="url" placeholder="https://…/logo.png" spellcheck="false" autocapitalize="off" autocomplete="off"><small id="logo-note"></small></label>
       <div class="row" role="radiogroup" aria-labelledby="colour"><span id="colour">Colour</span>
         <div class="swatches">
           <div class="picker" id="picker" hidden>

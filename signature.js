@@ -8,19 +8,22 @@ const PRESETS = [
   ["#b4532a", "Clay"],
   ["#7a2e3b", "Wine"],
 ];
-const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", color: "#1f6f5c" };
+const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", color: "#1f6f5c", mark: "initials", logo: "", logoW: 0, logoH: 0 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
 const SIZE = 52;
+const LOGO_W = 120; // a logo fits 120 × 52
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c);
 
 function clean(input) {
   const d = { ...DEFAULTS };
-  for (const k in DEFAULTS) if (typeof input?.[k] === "string") d[k] = input[k].trim();
+  for (const k in DEFAULTS) if (typeof input?.[k] === typeof DEFAULTS[k]) d[k] = typeof d[k] === "string" ? input[k].trim() : input[k];
   d.color = isHex(d.color) ? d.color.toLowerCase() : DEFAULTS.color;
+  if (d.mark !== "logo") d.mark = "initials";
+  for (const k of ["logoW", "logoH"]) if (!(d[k] > 0 && d[k] < 1e5)) d[k] = 0;
   return d;
 }
 
@@ -61,14 +64,24 @@ function link(kind, v) {
 // Even line heights: the centred square then always rests on a whole pixel, so it never snaps the last half pixel late.
 const lineHeight = (size) => Math.ceil((size + 6) / 2) * 2;
 
+// Mail apps need the logo's size written out (Outlook ignores CSS sizes): fit it, never enlarge it.
+// Even height, like the lines, so it centres on a whole pixel.
+function logoSize(w, h) {
+  const k = Math.min(1, LOGO_W / w, SIZE / h);
+  return [Math.round(w * k), Math.max(2, Math.round((h * k) / 2) * 2)];
+}
+
 function render(input, keyed = false) {
   const d = clean(input);
-  const mark = initials(d.name, d.initials);
+  // The image must be an https link with a known size: mail apps fetch it from there; nothing is embedded.
+  const image = d.mark === "logo" && /^https:\/\/\S+$/i.test(d.logo) && d.logoW && d.logoH;
+  const mark = d.mark === "logo" ? "" : initials(d.name, d.initials);
   const role = [d.title, d.company].filter(Boolean).join(", ");
   const links = ["phone", "email", "website"].filter((k) => d[k]).map((k) => [k, ...link(k, d[k])]);
 
   // Who you are on top, how to reach you below, one item per line.
   const key = (k) => (keyed ? ` data-k="${k}"` : "");
+  const cell = (c) => (keyed ? ` data-c="${c}"` : ""); // cells too, so the preview matches them when one comes or goes
   const row = (k, size, color, content, bold) =>
     `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${lineHeight(size)}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
   const who = [d.name && row("name", 15, INK, esc(d.name), true), role && row("role", 13, MUTED, esc(role))].filter(Boolean);
@@ -76,22 +89,25 @@ function render(input, keyed = false) {
   const gap = who.length && reach.length ? [`<div${key("gap")} style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];
   const rows = [...who, ...gap, ...reach];
 
-  if (!rows.length && !mark) return { html: "", text: "" };
+  if (!rows.length && !mark && !image) return { html: "", text: "" };
 
   const fontSize = { 1: 22, 2: 18, 3: 15 }[Array.from(mark).length];
   // The square sits in its own table so a tall text column cannot stretch it.
-  const square = mark
-    ? `<td width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
-      `<td width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
-      `</tr></table></td>` +
-      (rows.length ? `<td width="18" style="width:18px;font-size:0;line-height:0;">&nbsp;</td>` : "")
+  const [w, h] = image ? logoSize(d.logoW, d.logoH) : [SIZE, SIZE];
+  const square = image
+    ? `<td${cell("mark")} width="${w}" valign="middle" style="width:${w}px;"><img${key("mark")} src="${esc(d.logo)}" width="${w}" height="${h}" alt="${esc(d.company || d.name)}" style="display:block;width:${w}px;height:${h}px;border:0;outline:none;"></td>`
+    : mark
+    ? `<td${cell("mark")} width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
+      `<td${key("mark")} width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
+      `</tr></table></td>`
     : "";
+  const gutter = square && rows.length ? `<td${cell("gutter")} width="18" style="width:18px;font-size:0;line-height:0;">&nbsp;</td>` : "";
   const text = rows.length
-    ? `<td valign="middle" style="${mark ? `border-left:1px solid ${tint(d.color)};padding-left:18px;` : ""}">${rows.join("")}</td>`
+    ? `<td${cell("text")} valign="middle" style="${square ? `border-left:1px solid ${tint(d.color)};padding-left:18px;` : ""}">${rows.join("")}</td>`
     : "";
 
   return {
-    html: `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};"><tr>${square}${text}</tr></table>`,
+    html: `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};"><tr>${square}${gutter}${text}</tr></table>`,
     text: [d.name, role, ...links.map(([, , t]) => t)].filter(Boolean).join("\n"),
   };
 }
