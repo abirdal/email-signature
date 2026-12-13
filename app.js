@@ -4,7 +4,7 @@ const KEY = "signature";
 const SAMPLE = { ...DEFAULTS, name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", phone: "+1 555 010 0100", email: "deniz@example.com", website: "example.com" };
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
 const EASE = "cubic-bezier(0.25, 0.8, 0.25, 1)";
-const SOFT = "cubic-bezier(0.22, 1, 0.36, 1)";
+const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // even start and finish: no long creeping tail after a line lands
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const form = document.getElementById("form");
@@ -122,7 +122,7 @@ function update(animate = true) {
   morph(preview, Object.assign(document.createElement("template"), { innerHTML: render(state, true).html }).content, animate);
   const after = preview.offsetHeight;
   // Lines animate themselves; this smooths the rest (the square coming or going).
-  if (animate && before !== after) preview.animate({ height: [`${before}px`, `${after}px`], overflow: ["hidden", "hidden"] }, { duration: 500, easing: SOFT });
+  if (animate && before !== after) preview.animate({ height: [`${before}px`, `${after}px`], overflow: ["hidden", "hidden"] }, { duration: 450, easing: SOFT });
   form.elements.initials.placeholder = initials(state.name);
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
@@ -143,7 +143,7 @@ function morph(from, to, animate) {
     if (!cur || cur.nodeName !== node.nodeName) {
       if (cur) cur.replaceWith(node);
       else from.append(node);
-      if (animate && node.nodeType === 1) node.animate({ opacity: [0, 1] }, { duration: 500, easing: SOFT });
+      if (animate && node.nodeType === 1) node.animate({ opacity: [0, 1] }, { duration: 450, easing: SOFT });
     } else if (node.nodeType === 3) {
       if (cur.data !== node.data) cur.data = node.data;
     } else {
@@ -183,7 +183,7 @@ function line(el, opening) {
   const shut = { height: "0px", opacity: 0, filter: "blur(3px)", overflow: "hidden" };
   const full = { height: `${el.offsetHeight}px`, opacity: 1, filter: "blur(0px)", overflow: "hidden" };
   if (!opening) leaving.add(el);
-  el.animate(opening ? [shut, full] : [full, shut], { duration: opening ? 560 : 420, easing: SOFT, fill: opening ? "none" : "forwards" })
+  el.animate(opening ? [shut, full] : [full, shut], { duration: opening ? 450 : 380, easing: SOFT, fill: opening ? "none" : "forwards" })
     .finished.then(() => leaving.delete(el) && el.remove(), () => {});
 }
 
