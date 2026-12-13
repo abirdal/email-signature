@@ -1,7 +1,7 @@
 // Form → preview → clipboard. Your details are kept in this browser only (localStorage).
 
 const KEY = "signature";
-const SAMPLE = { ...DEFAULTS, name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", email: "deniz@example.com" };
+const SAMPLE = { ...DEFAULTS, name: "Emma Clarke", title: "Operations Manager", company: "Birdal Studio", email: "emma@example.com" };
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
 const EASE = "cubic-bezier(0.45, 0, 0.25, 1)"; // moves: one even glide, no long tail that reads as a second step
 const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // fades in and out
@@ -158,7 +158,7 @@ function setColor(color) {
   update();
 }
 
-// Reset goes back to the sample at once; for a few seconds the same button brings your details back.
+// Reset (top right of the preview) goes back to the sample at once; for a few seconds the same button brings your details back.
 const reset = document.getElementById("reset");
 let undo = null;
 let undoTimer;
@@ -181,7 +181,9 @@ function forgetUndo() {
   showReset();
 }
 function showReset() {
-  reset.textContent = undo ? "Undo" : "Reset";
+  reset.classList.toggle("undo", !!undo);
+  reset.setAttribute("aria-label", undo ? "Undo reset" : "Reset");
+  reset.title = undo ? "Undo" : "Reset";
   reset.disabled = !undo && Object.keys(DEFAULTS).every((k) => state[k] === SAMPLE[k]);
 }
 

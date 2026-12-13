@@ -25,7 +25,6 @@
   </section>
 
   <div class="grid">
-    <div class="side">
     <form class="panel" id="form">
       <label class="row"><span>Name</span><input name="name" autocomplete="name" placeholder="Your name" spellcheck="false"></label>
       <label class="row"><span>Title</span><input name="title" autocomplete="organization-title" placeholder="Optional"></label>
@@ -49,11 +48,14 @@
         </div>
       </div>
     </form>
-    <button class="reset" id="reset" type="button">Reset</button>
-    </div>
 
     <div class="mail" aria-label="Preview">
-      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button class="reset" id="reset" type="button" aria-label="Reset" title="Reset">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.32-3.18M4.5 2.5v2.6h2.6"/></svg><span>Undo</span>
+        </button>
+      </div>
       <div class="body">
         <p>Hi Sam, notes from today are in the shared folder. See you Friday.</p>
         <div class="sig"><div id="signature"></div></div>
