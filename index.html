@@ -33,7 +33,14 @@
       <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="Optional" spellcheck="false"></label>
       <label class="row"><span>Website</span><input name="website" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
       <label class="row"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
-      <div class="row" role="radiogroup" aria-labelledby="colour"><span id="colour">Colour</span><div class="swatches"></div></div>
+      <div class="row" role="radiogroup" aria-labelledby="colour"><span id="colour">Colour</span>
+        <div class="swatches">
+          <div class="picker" id="picker" hidden>
+            <div class="palette"></div>
+            <label class="hex"><span>#</span><input maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Hex colour"><i aria-hidden="true"></i></label>
+          </div>
+        </div>
+      </div>
     </form>
 
     <div class="mail" aria-label="Preview">

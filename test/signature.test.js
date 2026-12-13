@@ -32,7 +32,7 @@ test("full signature: tables and inline styles only", () => {
   assert.match(html, /^<table [^>]*role="presentation"/);
   assert.doesNotMatch(html, /<style|class=|<script|<img/);
   assert.match(html, /bgcolor="#1f6f5c"/);
-  assert.match(html, /border-left:1px solid #c0d7d1/);
+  assert.match(html, /border-left:1px solid #9abeb6/);
   assert.match(html, />DA<\/td>/);
   assert.match(html, /href="tel:\+15550100100"/);
   assert.match(html, /href="mailto:deniz@example.com"/);
@@ -40,8 +40,8 @@ test("full signature: tables and inline styles only", () => {
 });
 
 test("line is a soft tint of the colour", () => {
-  assert.equal(tint("#1f6f5c"), "#c0d7d1");
-  assert.equal(tint("#000000"), "#b8b8b8");
+  assert.equal(tint("#1f6f5c"), "#9abeb6");
+  assert.equal(tint("#000000"), "#8c8c8c");
   assert.equal(tint("#ffffff"), "#ffffff");
 });
 
