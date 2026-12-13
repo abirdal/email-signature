@@ -8,7 +8,7 @@ const PRESETS = [
   ["#b4532a", "Clay"],
   ["#7a2e3b", "Wine"],
 ];
-const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", linkedin: "", x: "", instagram: "", github: "", initials: "", color: "#1d1d1f", mark: "initials", iconStyle: "color", logo: "", logoName: "", logoW: 0, logoH: 0 };
+const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", linkedin: "", instagram: "", x: "", youtube: "", initials: "", color: "#1d1d1f", mark: "initials", iconStyle: "color", logo: "", logoName: "", logoW: 0, logoH: 0 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
@@ -59,9 +59,9 @@ const inkOn = (bg) => (luminance(bg) > 0.2 ? INK : "#ffffff");
 // Social profiles: a full link, or just the username. Each has its brand color.
 const SOCIAL = [
   ["linkedin", "LinkedIn", "https://www.linkedin.com/in/", "#0a66c2"],
-  ["x", "X", "https://x.com/", "#000000"],
   ["instagram", "Instagram", "https://www.instagram.com/", "#e4405f"],
-  ["github", "GitHub", "https://github.com/", "#181717"],
+  ["x", "X", "https://x.com/", "#000000"],
+  ["youtube", "YouTube", "https://www.youtube.com/@", "#ff0000"],
 ];
 const ICON = 18;
 function profile(base, v) {

@@ -176,11 +176,11 @@ test("no logo: just the lines, no square and no divider", () => {
 });
 
 test("social: an icon per profile, username or full link", () => {
-  const src = { linkedin: "data:image/png;base64,AAAA", x: "data:image/png;base64,BBBB", github: "data:image/png;base64,CCCC" };
-  const { html, text } = render({ name: "A", linkedin: "deniz", x: "@deniz", github: "https://github.com/deniz", iconSrc: src });
+  const src = { linkedin: "data:image/png;base64,AAAA", x: "data:image/png;base64,BBBB", youtube: "data:image/png;base64,CCCC" };
+  const { html, text } = render({ name: "A", linkedin: "deniz", x: "@deniz", youtube: "@deniz", iconSrc: src });
   assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/deniz"><img src="data:image\/png;base64,AAAA" width="18" height="18" alt="LinkedIn"/);
   assert.match(html, /href="https:\/\/x\.com\/deniz"/);
-  assert.match(html, /href="https:\/\/github\.com\/deniz"/);
+  assert.match(html, /href="https:\/\/www\.youtube\.com\/@deniz"/);
   assert.equal((html.match(/<img/g) || []).length, 3);
   assert.match(text, /https:\/\/www\.linkedin\.com\/in\/deniz/);
 });
