@@ -1,7 +1,7 @@
 // Form → preview → clipboard. Your details are kept in this browser only (localStorage).
 
 const KEY = "signature";
-const SAMPLE = { ...DEFAULTS, name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", phone: "+1 555 010 0100", email: "deniz@example.com", website: "example.com" };
+const SAMPLE = { ...DEFAULTS, name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", email: "deniz@example.com" };
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
 const EASE = "cubic-bezier(0.45, 0, 0.25, 1)"; // moves: one even glide, no long tail that reads as a second step
 const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // fades in and out
@@ -36,11 +36,15 @@ for (const [value, label] of MORE) {
   palette.lastElementChild.style.setProperty("--c", value);
 }
 
-for (const input of form.querySelectorAll("input[name]:not([type=radio])")) input.value = state[input.name];
+function fill() {
+  for (const input of form.querySelectorAll("input[name]:not([type=radio])")) input.value = state[input.name];
+}
+fill();
 
 form.addEventListener("input", (e) => {
   if (!e.target.name) return; // the picker's own fields have their own handlers
   state[e.target.name] = e.target.value;
+  forgetUndo();
   update();
 });
 
@@ -112,7 +116,34 @@ function toHsv(color) {
 
 function setColor(color) {
   state.color = color;
+  forgetUndo();
   update();
+}
+
+// Reset goes back to the sample at once; for a few seconds the same button brings your details back.
+const reset = document.getElementById("reset");
+let undo = null;
+let undoTimer;
+reset.addEventListener("click", () => {
+  const back = undo;
+  forgetUndo();
+  if (!back) {
+    undo = { ...state };
+    undoTimer = setTimeout(forgetUndo, 5000);
+  }
+  Object.assign(state, back || SAMPLE);
+  showPicker(false);
+  fill();
+  update();
+});
+function forgetUndo() {
+  undo = null;
+  clearTimeout(undoTimer);
+  showReset();
+}
+function showReset() {
+  reset.textContent = undo ? "Undo" : "Reset";
+  reset.disabled = !undo && Object.keys(DEFAULTS).every((k) => state[k] === SAMPLE[k]);
 }
 
 function update(animate = true) {
@@ -131,6 +162,7 @@ function update(animate = true) {
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
   more.classList.toggle("on", !PRESETS.some(([c]) => c === state.color));
   more.style.setProperty("--c", state.color);
+  showReset();
   picker.style.setProperty("--c", state.color);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 }

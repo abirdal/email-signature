@@ -32,7 +32,7 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 
 /* Form on the left, preview and tools on the right; one column on phones */
 .grid { display: grid; grid-template-columns: 360px 1fr; grid-template-areas: "form mail" "form actions" "form howto"; grid-template-rows: auto auto 1fr; gap: 20px 28px; align-items: start; }
-.panel { grid-area: form; }
+.side { grid-area: form; }
 .mail { grid-area: mail; }
 .actions { grid-area: actions; }
 .howto { grid-area: howto; }
@@ -45,6 +45,9 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
+.reset { display: block; margin: 10px 8px 0 auto; padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; transition: color 0.2s, background-color 0.2s, opacity 0.2s; }
+.reset:hover { color: var(--text); background: var(--field); }
+.reset:disabled { opacity: 0.35; cursor: default; color: var(--muted); background: none; }
 .row { display: grid; grid-template-columns: 76px 1fr; align-items: center; min-height: 46px; border-bottom: 1px solid var(--hair); }
 .row:last-child { border-bottom: 0; }
 .row > span { color: var(--muted); font-size: 13px; transition: color 0.2s; }
