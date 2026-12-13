@@ -99,8 +99,9 @@ function render(input, keyed = false) {
   // Who you are on top, how to reach you below, one item per line.
   const key = (k) => (keyed ? ` data-k="${k}"` : "");
   const cell = (c) => (keyed ? ` data-c="${c}"` : ""); // cells too, so the preview matches them when one comes or goes
+  // The trailing space is invisible, but inbox previews (Gmail's list) read the lines as one string: without it "NameTitle" runs together.
   const row = (k, size, color, content, bold) =>
-    `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${lineHeight(size)}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
+    `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${lineHeight(size)}px;color:${color};${bold ? "font-weight:600;" : ""}">${content} </div>`;
   const who = [d.name && row("name", 15, INK, esc(d.name), true), role && row("role", 13, MUTED, esc(role))].filter(Boolean);
   const reach = links.map(([k, h, t]) => row(k, 13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
   // Social: small square icons the page draws (input.iconSrc, PNG), each linking to the profile.

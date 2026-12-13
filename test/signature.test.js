@@ -196,3 +196,8 @@ test("icon style: color or mono, anything else is color", () => {
   assert.equal(clean({ iconStyle: "rainbow" }).iconStyle, "color");
   assert.equal(clean({}).iconStyle, "color");
 });
+
+test("inbox preview: lines stay apart when the tags are stripped", () => {
+  const plain = render(full).html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  assert.equal(plain, "DA Deniz Arslan Operations Manager, Kestrel Studio +1 555 010 0100 deniz@example.com example.com");
+});
