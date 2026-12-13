@@ -3,7 +3,7 @@
 const KEY = "signature";
 const SAMPLE = { ...DEFAULTS, name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", phone: "+1 555 010 0100", email: "deniz@example.com", website: "example.com" };
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
-const EASE = "cubic-bezier(0.25, 0.8, 0.25, 1)";
+const EASE = "cubic-bezier(0.45, 0, 0.25, 1)"; // moves: one even glide, no long tail that reads as a second step
 const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // fades in and out
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -155,7 +155,7 @@ function moved(before, now) {
 // The layout changes at once; the eye sees things travel from where they were (FLIP).
 // Moves use transforms, which are not rounded to whole pixels, so nothing steps or stalls.
 function glide(before, after) {
-  const move = { duration: 480, easing: EASE, id: "move" }; // starts at speed, so an interrupted move carries on instead of stalling
+  const move = { duration: 360, easing: EASE, id: "move" };
   if (before.height !== after.height)
     preview.animate({ height: [`${before.height}px`, `${after.height}px`], overflow: ["hidden", "hidden"] }, move);
   for (const [el, now] of after.at) {
