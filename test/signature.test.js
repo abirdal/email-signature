@@ -45,6 +45,12 @@ test("line is a soft tint of the colour", () => {
   assert.equal(tint("#ffffff"), "#ffffff");
 });
 
+test("line keys only in the preview, never in the copy", () => {
+  assert.doesNotMatch(render(full).html, /data-k/);
+  const keys = [...render(full, true).html.matchAll(/data-k="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ["name", "role", "gap", "phone", "email", "website"]);
+});
+
 test("plain text version", () => {
   assert.equal(render(full).text, "Deniz Arslan\nOperations Manager, Kestrel Studio\n+1 555 010 0100\ndeniz@example.com\nexample.com");
 });

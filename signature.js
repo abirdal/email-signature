@@ -57,18 +57,20 @@ function link(kind, v) {
   return [href, v.replace(/^https?:\/\//i, "").replace(/\/$/, "")];
 }
 
-function render(input) {
+// keyed: the preview marks each line (data-k) so it can animate lines in and out. The copied HTML never has them.
+function render(input, keyed = false) {
   const d = clean(input);
   const mark = initials(d.name, d.initials);
   const role = [d.title, d.company].filter(Boolean).join(", ");
-  const links = ["phone", "email", "website"].filter((k) => d[k]).map((k) => link(k, d[k]));
+  const links = ["phone", "email", "website"].filter((k) => d[k]).map((k) => [k, ...link(k, d[k])]);
 
   // Who you are on top, how to reach you below, one item per line.
-  const row = (size, color, content, bold) =>
-    `<div style="margin:0;font-size:${size}px;line-height:${size + 6}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
-  const who = [d.name && row(15, INK, esc(d.name), true), role && row(13, MUTED, esc(role))].filter(Boolean);
-  const reach = links.map(([h, t]) => row(13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
-  const gap = who.length && reach.length ? [`<div style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];
+  const key = (k) => (keyed ? ` data-k="${k}"` : "");
+  const row = (k, size, color, content, bold) =>
+    `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${size + 6}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
+  const who = [d.name && row("name", 15, INK, esc(d.name), true), role && row("role", 13, MUTED, esc(role))].filter(Boolean);
+  const reach = links.map(([k, h, t]) => row(k, 13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
+  const gap = who.length && reach.length ? [`<div${key("gap")} style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];
   const rows = [...who, ...gap, ...reach];
 
   if (!rows.length && !mark) return { html: "", text: "" };
@@ -87,7 +89,7 @@ function render(input) {
 
   return {
     html: `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};"><tr>${square}${text}</tr></table>`,
-    text: [d.name, role, ...links.map(([, t]) => t)].filter(Boolean).join("\n"),
+    text: [d.name, role, ...links.map(([, , t]) => t)].filter(Boolean).join("\n"),
   };
 }
 
