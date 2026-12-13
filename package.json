@@ -3,6 +3,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "tr": "node scripts/tr.js"
   }
 }

@@ -1,7 +1,17 @@
-// Turkish interface. The page is written in English; translate() swaps any text or label found below,
-// and swaps it back for English. The signature itself is never translated: it holds what you typed.
+// Turkish. The page comes twice: index.html in English and tr/index.html in Turkish, made from this table
+// by `npm run tr` (scripts/tr.js). Here, t() translates what the page writes later: notes, labels that change.
+// The signature itself is never translated: it holds what you typed.
 
 const TR = {
+  // What search engines and link previews show
+  "Free Email Signature Generator · Gmail, Outlook, Apple Mail": "Ücretsiz Mail İmzası Oluşturucu · Gmail, Outlook, Apple Mail",
+  "Create a professional email signature in a minute. Free, no sign-up, and nothing leaves your browser. Works in Gmail, Outlook, Apple Mail and on iPhone.":
+    "Profesyonel e-posta imzanızı bir dakikada oluşturun. Ücretsiz, üyelik yok, bilgileriniz tarayıcınızdan çıkmaz. Gmail, Outlook, Apple Mail ve iPhone’da çalışır.",
+  "Email Signature Generator": "Mail İmzası Oluşturucu",
+  "A signature that looks the same everywhere": "Her e-postada aynı görünen imza",
+  "Holds up in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.": "Outlook, Gmail ve Apple Mail’de bozulmaz. Ücretsiz, açık kaynak, bilgileriniz tarayıcınızdan çıkmaz.",
+  "A clean email signature: a square with initials, a thin line, then name, title and contact details.": "Sade bir e-posta imzası: baş harfli bir kare, ince bir çizgi, ardından ad, unvan ve iletişim bilgileri.",
+  // The page
   "Email Signature": "E-posta İmzası",
   "Feedback": "Geri bildirim",
   "Source ↗": "Kaynak ↗",
@@ -81,30 +91,7 @@ const TR = {
   "Copied. Paste it into your mail app.": "Kopyalandı. E-posta uygulamanıza yapıştırın.",
   "HTML copied.": "HTML kopyalandı.",
 };
-const EN = Object.fromEntries(Object.entries(TR).map(([en, tr]) => [tr, en]));
-
-let lang = (() => {
-  try { return localStorage.getItem("lang") || "en"; } catch { return "en"; }
-})();
-
+const lang = typeof document === "object" && document.documentElement.lang === "tr" ? "tr" : "en";
 const t = (en) => (lang === "tr" && TR[en]) || en;
-const english = (s) => (s in TR ? s : EN[s]);
 
-function translate() {
-  document.documentElement.lang = lang;
-  document.title = t("Email Signature");
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) {
-    const node = walk.currentNode;
-    const en = english(node.data.trim());
-    if (en && !node.parentElement.closest("#signature")) node.data = t(en);
-  }
-  for (const name of ["placeholder", "aria-label", "title"])
-    for (const el of document.body.querySelectorAll(`[${name}]`)) {
-      const en = english(el.getAttribute(name));
-      if (en) el.setAttribute(name, t(en));
-    }
-  const button = document.getElementById("lang");
-  button.textContent = lang === "tr" ? "English" : "Türkçe";
-  button.lang = lang === "tr" ? "en" : "tr";
-}
+if (typeof module === "object") module.exports = { TR };

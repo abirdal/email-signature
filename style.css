@@ -23,8 +23,8 @@ button, input { font: inherit; color: inherit; }
 
 .top { display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid var(--line); }
 .brand { font-weight: 600; letter-spacing: -0.01em; }
-.top button { color: var(--muted); font: inherit; font-size: 14px; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.2s; }
-.top button:hover { color: var(--text); }
+.top a { color: var(--muted); font-size: 14px; text-decoration: none; transition: color 0.2s; }
+.top a:hover { color: var(--text); }
 .foot { display: flex; align-items: center; height: 52px; margin-top: 56px; border-top: 1px solid var(--line); }
 .foot a { color: var(--muted); font-size: 14px; text-decoration: none; transition: color 0.2s; }
 .foot a:hover { color: var(--text); }

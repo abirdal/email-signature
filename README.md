@@ -22,19 +22,22 @@ Free and open source. No account, no ads, no tracking. Nothing leaves your brows
 
 Open `index.html` in a browser. No build step, no dependencies. The whole page is about 24 KB gzipped.
 
+The Turkish page, `tr/index.html`, is made from `index.html` and `i18n.js`. After changing either, run `npm run tr`; a test fails until you do.
+
 ## Test
 
 ```sh
 npm test
 ```
 
-Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colors, logos, layouts, empty fields and how inbox previews read it.
+Needs Node 20 or later. The tests cover the signature itself (escaping, initials, colors, logos, layouts, empty fields, how inbox previews read it) and the two pages search engines see.
 
 | File | What it does |
 | --- | --- |
 | `signature.js` | Turns your details into the signature HTML |
 | `app.js` | Form, preview and copy |
-| `i18n.js` | Turkish interface |
+| `i18n.js` | Turkish text |
+| `scripts/tr.js` | Makes the Turkish page |
 | `style.css` | The page |
 
 ## Feedback

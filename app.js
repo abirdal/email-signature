@@ -26,14 +26,14 @@ function load() {
 // Color: five presets in the form; the last swatch opens the picker.
 const swatches = form.querySelector(".swatches");
 for (const [value, label] of PRESETS) {
-  swatches.insertAdjacentHTML("beforeend", `<label class="swatch"><input type="radio" name="color" value="${value}" aria-label="${label}"></label>`);
+  swatches.insertAdjacentHTML("beforeend", `<label class="swatch"><input type="radio" name="color" value="${value}" aria-label="${t(label)}"></label>`);
   swatches.lastElementChild.style.setProperty("--c", value);
 }
-swatches.insertAdjacentHTML("beforeend", `<button type="button" class="swatch more" aria-label="More colors" aria-expanded="false" aria-controls="picker"></button>`);
+swatches.insertAdjacentHTML("beforeend", `<button type="button" class="swatch more" aria-label="${t("More colors")}" aria-expanded="false" aria-controls="picker"></button>`);
 const more = swatches.lastElementChild;
 const palette = picker.querySelector(".palette");
 for (const [value, label] of MORE) {
-  palette.insertAdjacentHTML("beforeend", `<button type="button" class="swatch" data-color="${value}" aria-label="${label}"></button>`);
+  palette.insertAdjacentHTML("beforeend", `<button type="button" class="swatch" data-color="${value}" aria-label="${t(label)}"></button>`);
   palette.lastElementChild.style.setProperty("--c", value);
 }
 
@@ -567,18 +567,6 @@ for (const tab of tabButtons) {
     }
   });
 }
-// Language: English or Turkish, remembered in this browser. Turkish is the first choice on Turkish devices.
-document.getElementById("lang").addEventListener("click", () => {
-  lang = lang === "tr" ? "en" : "tr";
-  try { localStorage.setItem("lang", lang); } catch {}
-  translate();
-  tell("");
-  feedback.textContent = "";
-  update(false);
-  place(tabs.querySelector("[aria-pressed=true]"));
-});
-
-translate();
 place(tabButtons[0]);
 tabs.classList.add("ready"); // the pill glides only after its first placement
 addEventListener("resize", () => { place(tabs.querySelector("[aria-pressed=true]")); showLayout(); scaleToFit(); }); // the pills follow their buttons, the preview its width

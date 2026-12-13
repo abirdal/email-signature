@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; base-uri 'none'">
+<title>Ücretsiz Mail İmzası Oluşturucu · Gmail, Outlook, Apple Mail</title>
+<meta name="description" content="Profesyonel e-posta imzanızı bir dakikada oluşturun. Ücretsiz, üyelik yok, bilgileriniz tarayıcınızdan çıkmaz. Gmail, Outlook, Apple Mail ve iPhone’da çalışır.">
+<meta name="author" content="Aytaç Birdal">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://sign.aytacbirdal.com/tr/">
+<link rel="alternate" hreflang="en" href="https://sign.aytacbirdal.com/">
+<link rel="alternate" hreflang="tr" href="https://sign.aytacbirdal.com/tr/">
+<link rel="alternate" hreflang="x-default" href="https://sign.aytacbirdal.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="E-posta İmzası">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://sign.aytacbirdal.com/tr/">
+<meta property="og:title" content="Her e-postada aynı görünen imza">
+<meta property="og:description" content="Outlook, Gmail ve Apple Mail’de bozulmaz. Ücretsiz, açık kaynak, bilgileriniz tarayıcınızdan çıkmaz.">
+<meta property="og:image" content="https://sign.aytacbirdal.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sade bir e-posta imzası: baş harfli bir kare, ince bir çizgi, ardından ad, unvan ve iletişim bilgileri.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mail İmzası Oluşturucu","url":"https://sign.aytacbirdal.com/tr/","description":"Profesyonel e-posta imzanızı bir dakikada oluşturun. Ücretsiz, üyelik yok, bilgileriniz tarayıcınızdan çıkmaz. Gmail, Outlook, Apple Mail ve iPhone’da çalışır.","inLanguage":"tr","applicationCategory":"BusinessApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Aytaç Birdal","url":"https://aytacbirdal.com/"}}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script src="../signature.js" defer></script>
+<script src="../i18n.js" defer></script>
+<script src="../app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <span class="brand">E-posta İmzası</span>
+  <a id="lang" href="../" hreflang="en" lang="en">English</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Her e-postada aynı görünen imza.</h1>
+    <p>Outlook, Gmail ve Apple Mail’de bozulmaz. Bilgileriniz tarayıcınızdan çıkmaz.</p>
+  </section>
+
+  <div class="grid">
+    <form class="panel" id="form">
+      <label class="row"><span>Ad soyad</span><input name="name" maxlength="60" autocomplete="name" placeholder="Can Yılmaz" spellcheck="false"></label>
+      <label class="row"><span>Unvan</span><input name="title" maxlength="80" autocomplete="organization-title" placeholder="Operasyon Müdürü"></label>
+      <label class="row"><span>Şirket</span><input name="company" maxlength="80" autocomplete="organization" placeholder="Birdal Stüdyo"></label>
+      <label class="row"><span>Telefon</span><input name="phone" maxlength="20" type="tel" autocomplete="tel" placeholder="+90 555 010 01 00" aria-describedby="phone-hint"><small id="phone-hint"></small></label>
+      <label class="row"><span>E-posta</span><input name="email" maxlength="100" type="email" autocomplete="email" placeholder="can@ornek.com" spellcheck="false" aria-describedby="email-hint"><small id="email-hint"></small></label>
+      <label class="row"><span>Web sitesi</span><input name="website" maxlength="100" autocomplete="url" placeholder="ornek.com" spellcheck="false" autocapitalize="off"></label>
+      <div class="row" role="group" aria-labelledby="social-label"><span id="social-label">Sosyal</span><div class="nets"></div></div>
+      <label class="row" data-social="linkedin" hidden><span>LinkedIn</span><input name="linkedin" maxlength="100" placeholder="Kullanıcı adı ya da bağlantı" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="instagram" hidden><span>Instagram</span><input name="instagram" maxlength="100" placeholder="Kullanıcı adı ya da bağlantı" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="x" hidden><span>X</span><input name="x" maxlength="100" placeholder="Kullanıcı adı ya da bağlantı" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="youtube" hidden><span>YouTube</span><input name="youtube" maxlength="100" placeholder="Kullanıcı adı ya da bağlantı" spellcheck="false" autocapitalize="off"></label>
+      <div class="row" data-icons role="radiogroup" aria-labelledby="icons-label" hidden><span id="icons-label">İkonlar</span>
+        <div class="seg"><label><input type="radio" name="iconStyle" value="color">Orijinal</label><label><input type="radio" name="iconStyle" value="mono">Tek renk</label></div>
+      </div>
+      <div class="row" role="radiogroup" aria-labelledby="logo-label"><span id="logo-label">Logo</span>
+        <div class="seg"><label><input type="radio" name="mark" value="none">Yok</label><label><input type="radio" name="mark" value="initials">Baş harfler</label><label><input type="radio" name="mark" value="logo">Görsel</label></div>
+      </div>
+      <label class="row" data-mark="initials"><span>Baş harfler</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+      <div class="row" data-mark="logo"><span id="image-label">Görsel</span>
+        <div class="pick">
+          <label class="file" for="file" id="file-name"></label>
+          <button type="button" class="choose" id="choose" aria-describedby="image-label">Seç</button>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+        <small id="logo-note"></small>
+      </div>
+      <div class="row" role="radiogroup" aria-labelledby="color"><span id="color">Renk</span>
+        <div class="swatches">
+          <div class="picker" id="picker" hidden>
+            <div class="area" aria-hidden="true"></div>
+            <input type="range" min="0" max="359" aria-label="Ton">
+            <div class="palette"></div>
+            <label class="hex"><span>#</span><input maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Hex renk kodu"><i aria-hidden="true"></i></label>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="mail" aria-label="Önizleme">
+      <div class="bar">
+        <div class="mode" role="radiogroup" aria-label="Düzen">
+          <button type="button" role="radio" aria-checked="true" data-layout="side">Klasik</button>
+          <button type="button" role="radio" aria-checked="false" data-layout="stack">Dikey</button>
+          <button type="button" role="radio" aria-checked="false" data-layout="compact">Kompakt</button>
+          <button type="button" role="radio" aria-checked="false" data-layout="card">Kart</button>
+        </div>
+      </div>
+      <div class="body">
+        <p>Merhaba Deniz, bugünün notları ortak klasörde. Cuma günü görüşürüz.</p>
+        <div class="sig"><div id="signature"></div></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="copy" type="button"><span>İmzayı kopyala</span><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Kopyalandı</span></button>
+      <button class="btn ghost" id="copy-html" type="button"><span>HTML’i kopyala</span><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Kopyalandı</span></button>
+      <button class="btn ghost round" id="reset" type="button" aria-label="Sıfırla" title="Sıfırla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.19 5.24A7 7 0 1 1 5.24 10.19"/><path d="M12.96 3.64 10.19 5.24 11.79 8.01"/></svg></button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+
+    <div class="howto">
+      <div class="tabs" role="group" aria-label="E-posta uygulaması">
+        <button type="button" data-tab="gmail" aria-pressed="true">Gmail</button>
+        <button type="button" data-tab="outlook" aria-pressed="false">Outlook</button>
+        <button type="button" data-tab="apple" aria-pressed="false">Apple Mail</button>
+        <button type="button" data-tab="iphone" aria-pressed="false">iPhone</button>
+      </div>
+      <ol data-steps="gmail">
+        <li>Ayarlar → Tüm ayarları görüntüle → Genel.</li>
+        <li>İmza → Yeni oluştur, sonra yapıştırın.</li>
+        <li>“--” çizgisi gelmesin diye imzayı alıntılanan metnin önüne ekleyen kutuyu işaretleyin.</li>
+        <li>Aşağı inip Değişiklikleri Kaydet’e basın.</li>
+      </ol>
+      <ol data-steps="outlook" hidden>
+        <li>Ayarlar → Hesaplar → İmzalar.</li>
+        <li>Yeni imza ekleyin, yapıştırın ve kaydedin.</li>
+        <li>Klasik Outlook: Dosya → Seçenekler → Posta → İmzalar.</li>
+      </ol>
+      <ol data-steps="apple" hidden>
+        <li>Mail → Ayarlar → İmzalar, sonra +.</li>
+        <li>Yazı tipini her zaman varsayılanla eşleştiren seçeneğin işaretini kaldırın.</li>
+        <li>İmza kutusuna yapıştırın.</li>
+      </ol>
+      <ol data-steps="iphone" hidden>
+        <li>Ayarlar → Uygulamalar → Mail → İmza.</li>
+        <li>Yapıştırın. Biçim ilk anda kaybolur.</li>
+        <li>Telefonu sallayıp Geri Al’a dokunun, biçim geri gelir.</li>
+      </ol>
+    </div>
+  </div>
+</main>
+
+<footer class="foot"><a href="https://aytacbirdal.com/contact/">Geri bildirim</a></footer>
+</body>
+</html>
