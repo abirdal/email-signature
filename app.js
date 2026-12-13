@@ -4,18 +4,18 @@ const KEY = "signature";
 const SAMPLE = { ...DEFAULTS, name: "Deniz Arslan", title: "Operations Manager", company: "Kestrel Studio", phone: "+1 555 010 0100", email: "deniz@example.com", website: "example.com" };
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
 const EASE = "cubic-bezier(0.25, 0.8, 0.25, 1)";
-const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // even start and finish: no long creeping tail after a line lands
+const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // fades in and out
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const form = document.getElementById("form");
 const preview = document.getElementById("signature");
+const stage = preview.parentElement; // holds the preview and the fading copies of removed lines
 const feedback = document.getElementById("status");
 const picker = document.getElementById("picker");
 const area = picker.querySelector(".area");
 const hue = picker.querySelector("[type=range]");
 const hex = picker.querySelector(".hex input");
 const state = clean({ ...SAMPLE, ...load() });
-const leaving = new Set();
 let hsv = [0, 0, 0];
 
 function load() {
@@ -117,12 +117,15 @@ function setColor(color) {
 
 function update(animate = true) {
   animate &&= !calm.matches;
-  const before = preview.offsetHeight;
-  for (const a of preview.getAnimations()) a.cancel();
-  morph(preview, Object.assign(document.createElement("template"), { innerHTML: render(state, true).html }).content, animate);
-  const after = preview.offsetHeight;
-  // Lines animate themselves; this smooths the rest (the square coming or going).
-  if (animate && before !== after) preview.animate({ height: [`${before}px`, `${after}px`], overflow: ["hidden", "hidden"] }, { duration: 450, easing: SOFT });
+  const before = animate && measure();
+  morph(preview, Object.assign(document.createElement("template"), { innerHTML: render(state, true).html }).content);
+  preview.classList.toggle("marked", !!preview.querySelector("td[bgcolor]"));
+  preview.style.setProperty("--line", tint(state.color));
+  // Only when the layout really changed: typing more letters must not restart a move that is under way.
+  if (animate && moved(before, measure())) {
+    for (const a of stage.getAnimations({ subtree: true })) if (a.id === "move") a.cancel();
+    glide(before, measure());
+  }
   form.elements.initials.placeholder = initials(state.name);
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
@@ -132,10 +135,49 @@ function update(animate = true) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 }
 
-// Update the preview in place rather than redrawing it: colours glide (CSS transitions),
-// and lines (marked data-k) open and close softly instead of jumping.
-function morph(from, to, animate) {
-  if (to.firstElementChild?.dataset.k) return morphLines(from, to, animate);
+// Where the square and each line are drawn right now (moving ones included), relative to the stage.
+function measure() {
+  const o = stage.getBoundingClientRect();
+  const at = new Map();
+  for (const el of preview.querySelectorAll("[data-k], td[bgcolor]")) {
+    const r = el.getBoundingClientRect();
+    at.set(el, { x: r.left - o.left, y: r.top - o.top, w: r.width, opacity: getComputedStyle(el).opacity });
+  }
+  return { at, height: preview.offsetHeight };
+}
+
+function moved(before, now) {
+  if (before.height !== now.height || before.at.size !== now.at.size) return true;
+  for (const [el, r] of now.at) if (!before.at.has(el) || Math.abs(before.at.get(el).y - r.y) > 0.1) return true;
+  return false;
+}
+
+// The layout changes at once; the eye sees things travel from where they were (FLIP).
+// Moves use transforms, which are not rounded to whole pixels, so nothing steps or stalls.
+function glide(before, after) {
+  const move = { duration: 480, easing: EASE, id: "move" }; // starts at speed, so an interrupted move carries on instead of stalling
+  if (before.height !== after.height)
+    preview.animate({ height: [`${before.height}px`, `${after.height}px`], overflow: ["hidden", "hidden"] }, move);
+  for (const [el, now] of after.at) {
+    const was = before.at.get(el);
+    if (!was) el.animate({ opacity: [0, 1], filter: ["blur(3px)", "blur(0px)"] }, { duration: 450, easing: SOFT });
+    else if (Math.abs(was.y - now.y) > 0.1) el.animate({ transform: [`translateY(${was.y - now.y}px)`, "none"] }, move);
+  }
+  for (const [el, was] of before.at) if (!el.isConnected && el.dataset.k) fadeAway(el, was);
+}
+
+// A removed line fades and blurs where it stood, as a copy, while the rest closes the gap.
+function fadeAway(el, was) {
+  const ghost = el.cloneNode(true);
+  Object.assign(ghost.style, { position: "absolute", left: `${was.x}px`, top: `${was.y}px`, width: `${was.w}px`, fontFamily: FONT, pointerEvents: "none" });
+  stage.append(ghost);
+  ghost.animate({ opacity: [was.opacity, 0], filter: ["blur(0px)", "blur(3px)"] }, { duration: 320, easing: SOFT }).finished.then(() => ghost.remove());
+}
+
+// Update the preview in place rather than redrawing it: elements keep their identity,
+// so colours glide (CSS transitions) and the glide above knows what moved, came or went.
+function morph(from, to) {
+  if (to.firstElementChild?.dataset.k) return morphLines(from, to);
   const old = [...from.childNodes];
   const next = [...to.childNodes];
   next.forEach((node, i) => {
@@ -143,48 +185,30 @@ function morph(from, to, animate) {
     if (!cur || cur.nodeName !== node.nodeName) {
       if (cur) cur.replaceWith(node);
       else from.append(node);
-      if (animate && node.nodeType === 1) node.animate({ opacity: [0, 1] }, { duration: 450, easing: SOFT });
     } else if (node.nodeType === 3) {
       if (cur.data !== node.data) cur.data = node.data;
     } else {
       copyAttributes(cur, node);
-      morph(cur, node, animate);
+      morph(cur, node);
     }
   });
   for (const n of old.slice(next.length)) n.remove();
 }
 
-function morphLines(from, to, animate) {
+// Lines are matched by their key (name, role, phone…), so a line in the middle can come and go.
+function morphLines(from, to) {
+  const old = new Map([...from.children].map((n) => [n.dataset.k, n]));
   const next = [...to.children];
-  const keys = new Set(next.map((n) => n.dataset.k));
-  const old = new Map();
-  for (const n of [...from.children]) {
-    if (keys.has(n.dataset.k)) old.set(n.dataset.k, n);
-    else if (!leaving.has(n)) animate ? line(n, false) : n.remove();
-  }
-  let prev = null;
-  for (const node of next) {
+  next.forEach((node, i) => {
     let cur = old.get(node.dataset.k);
+    old.delete(node.dataset.k);
     if (cur) {
-      if (leaving.delete(cur)) for (const a of cur.getAnimations()) a.cancel(); // came back while leaving
       copyAttributes(cur, node);
-      morph(cur, node, animate);
+      morph(cur, node);
     } else cur = node;
-    let ref = prev ? prev.nextSibling : from.firstChild;
-    while (ref && ref !== cur && leaving.has(ref)) ref = ref.nextSibling; // leaving lines close where they stand
-    if (cur !== ref) from.insertBefore(cur, ref);
-    if (cur === node && animate) line(cur, true);
-    prev = cur;
-  }
-}
-
-// A line opens (height, fade, a touch of blur) or closes the same way, then leaves.
-function line(el, opening) {
-  const shut = { height: "0px", opacity: 0, filter: "blur(3px)", overflow: "hidden" };
-  const full = { height: `${el.offsetHeight}px`, opacity: 1, filter: "blur(0px)", overflow: "hidden" };
-  if (!opening) leaving.add(el);
-  el.animate(opening ? [shut, full] : [full, shut], { duration: opening ? 450 : 380, easing: SOFT, fill: opening ? "none" : "forwards" })
-    .finished.then(() => leaving.delete(el) && el.remove(), () => {});
+    if (from.children[i] !== cur) from.insertBefore(cur, from.children[i] || null);
+  });
+  for (const n of old.values()) n.remove();
 }
 
 function copyAttributes(cur, node) {

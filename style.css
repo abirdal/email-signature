@@ -114,10 +114,14 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 .bar { height: 30px; background: #f2f2f4; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
 .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d9d9de; }
 .body { padding: 20px 24px 24px; font-size: 14px; }
-.sig { margin-top: 20px; min-height: 52px; }
+.sig { margin-top: 20px; position: relative; }
+#signature { position: relative; min-height: 52px; }
+/* In the preview the divider is drawn here, so it can grow and shrink with the signature; the copied HTML keeps its border */
+#signature td { border-left-color: transparent !important; }
+#signature.marked::before { content: ""; position: absolute; left: 70px; top: 0; bottom: 0; width: 1px; background: var(--line); transition: background-color 0.5s var(--ease); }
 /* Colour changes glide instead of snapping; while dragging in the picker they follow at once */
 .sig td, .sig div, .sig a { transition: background-color 0.5s var(--ease), border-color 0.5s var(--ease), color 0.5s var(--ease); }
-.sig.live td, .sig.live div, .sig.live a { transition: none; }
+.live td, .live div, .live a, .live::before { transition: none !important; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .btn {
