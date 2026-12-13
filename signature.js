@@ -43,15 +43,17 @@ function tint(hex, amount = 0.45) {
   return `#${mix(1)}${mix(3)}${mix(5)}`;
 }
 
-// White or ink on the square, whichever reads better (WCAG luminance).
-function inkOn(bg) {
+// WCAG relative luminance, 0 (black) to 1 (white).
+function luminance(hex) {
   const lin = (i) => {
-    const v = parseInt(bg.slice(i, i + 2), 16) / 255;
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   };
-  const l = 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
-  return l > 0.2 ? INK : "#ffffff";
+  return 0.2126 * lin(1) + 0.7152 * lin(3) + 0.0722 * lin(5);
 }
+
+// White or ink on the square, whichever reads better.
+const inkOn = (bg) => (luminance(bg) > 0.2 ? INK : "#ffffff");
 
 function link(kind, v) {
   if (kind === "phone") return [`tel:${v.replace(/[^\d+]/g, "")}`, v];
@@ -92,13 +94,15 @@ function render(input, keyed = false) {
   if (!rows.length && !mark && !image) return { html: "", text: "" };
 
   const fontSize = { 1: 22, 2: 18, 3: 15 }[Array.from(mark).length];
+  // A near-black square would melt into a mail app's dark mode: a soft rim keeps its edge. Still 52 px in all.
+  const rim = luminance(d.color) < 0.03;
   // The square sits in its own table so a tall text column cannot stretch it.
   const [w, h] = image ? logoSize(d.logoW, d.logoH) : [SIZE, SIZE];
   const square = image
     ? `<td${cell("mark")} width="${w}" valign="middle" style="width:${w}px;"><img${key("mark")} src="${esc(d.logo)}" width="${w}" height="${h}" alt="${esc(d.company || d.name)}" style="display:block;width:${w}px;height:${h}px;border:0;outline:none;"></td>`
     : mark
-    ? `<td${cell("mark")} width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
-      `<td${key("mark")} width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
+    ? `<td${cell("mark")} width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:separate;"><tr>` +
+      `<td${key("mark")} width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;${rim ? `box-sizing:border-box;border:1px solid ${tint(d.color, 0.8)};` : ""}background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${rim ? SIZE - 2 : SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
       `</tr></table></td>`
     : "";
   const gutter = square && rows.length ? `<td${cell("gutter")} width="18" style="width:18px;font-size:0;line-height:0;">&nbsp;</td>` : "";

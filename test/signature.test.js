@@ -39,6 +39,18 @@ test("full signature: tables and inline styles only", () => {
   assert.match(html, /href="https:\/\/example.com"[^>]*>example.com</);
 });
 
+test("a near-black square gets a soft rim, so it still shows on dark backgrounds; size stays 52", () => {
+  const dark = render({ ...full, color: "#1d1d1f" }).html;
+  assert.match(dark, /width="52" height="52"[^>]*style="width:52px;min-width:52px;height:52px;box-sizing:border-box;border:1px solid #4a4a4c;/);
+  assert.match(dark, /line-height:50px;/);
+  assert.match(dark, /style="border-collapse:separate;"><tr><td width="52"/); // collapsed borders would halve the rim
+  for (const color of ["#1f6f5c", "#1e3a5f", "#7a2e3b", "#ffffff"]) {
+    const html = render({ ...full, color }).html;
+    assert.match(html, /width="52" height="52"/, color);
+    assert.doesNotMatch(html, /box-sizing|border:1px solid/, color);
+  }
+});
+
 test("line is a soft tint of the colour", () => {
   assert.equal(tint("#1f6f5c"), "#9abeb6");
   assert.equal(tint("#000000"), "#8c8c8c");

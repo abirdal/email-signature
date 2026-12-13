@@ -111,6 +111,35 @@ function tell(text, warn = false) {
   note.classList.toggle("warn", warn);
 }
 
+// Light or dark preview: how the signature looks when a mail app is in dark mode.
+// The new look opens as a circle from the button pressed, where the browser can (View Transitions); otherwise colours fade.
+const mail = document.querySelector(".mail");
+const modes = [...document.querySelectorAll("[data-mode]")];
+for (const button of modes) button.addEventListener("click", () => setMode(button));
+function setMode(button) {
+  const dark = button.dataset.mode === "dark";
+  if (dark === mail.classList.contains("dark")) return;
+  const apply = () => {
+    mail.classList.toggle("dark", dark);
+    for (const b of modes) b.setAttribute("aria-checked", b === button);
+  };
+  if (calm.matches || !document.startViewTransition) return apply();
+  const m = mail.getBoundingClientRect();
+  const b = button.getBoundingClientRect();
+  const x = b.left + b.width / 2 - m.left;
+  const y = b.top + b.height / 2 - m.top;
+  const r = Math.hypot(Math.max(x, m.width - x), Math.max(y, m.height - y));
+  mail.classList.add("switching"); // no colour fades inside the circle
+  const t = document.startViewTransition(apply);
+  t.ready.then(() =>
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(mail)" },
+    ),
+  ).catch(() => {});
+  t.finished.finally(() => mail.classList.remove("switching"));
+}
+
 // Picker
 function showPicker(yes) {
   picker.hidden = !yes;
@@ -207,7 +236,7 @@ function update(animate = true) {
     glide(before, measure());
   }
   form.elements.initials.placeholder = initials(state.name);
-  fileName.textContent = state.logo ? state.logoName || "Logo" : "PNG, JPG or SVG";
+  fileName.textContent = state.logo ? state.logoName || "Logo" : "Any image";
   fileName.classList.toggle("empty", !state.logo);
   choose.textContent = state.logo ? "Remove" : "Choose";
   for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
