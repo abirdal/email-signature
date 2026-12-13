@@ -28,7 +28,7 @@ const TR = {
   "Operations Manager": "Operasyon Müdürü",
   "emma@example.com": "can@ornek.com",
   "Birdal Studio": "Birdal Stüdyo",
-  "Any image": "Herhangi bir görsel",
+  "Any image": "Bir görsel seç",
   "Choose": "Seç",
   "Remove": "Kaldır",
   "More colors": "Diğer renkler",

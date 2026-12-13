@@ -15,11 +15,12 @@ Free and open source. No account, no ads, no tracking. Nothing leaves your brows
 - **Built the old way, on purpose.** Tables and inline styles: the one format every mail app reads the same way.
 - **Four layouts.** Classic, Stacked, Compact or Card.
 - **Short steps for each app.** Gmail, Outlook, Apple Mail and iPhone.
+- **Works on small phones.** Down to 280 px wide. A wide signature is shown smaller in the preview; the copy keeps its size.
 - **English and Turkish.**
 
 ## Run it
 
-Open `index.html` in a browser. No build step, no dependencies. The whole page is about 23 KB gzipped.
+Open `index.html` in a browser. No build step, no dependencies. The whole page is about 24 KB gzipped.
 
 ## Test
 
@@ -27,7 +28,7 @@ Open `index.html` in a browser. No build step, no dependencies. The whole page i
 npm test
 ```
 
-Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colors, logos, layouts and empty fields.
+Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colors, logos, layouts, empty fields and how inbox previews read it.
 
 | File | What it does |
 | --- | --- |

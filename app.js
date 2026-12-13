@@ -378,9 +378,10 @@ function update(animate = true) {
   animate &&= !calm.matches;
   const before = animate && measure();
   morph(preview, Object.assign(document.createElement("template"), { innerHTML: sign(true).html }).content);
+  scaleToFit();
   const text = preview.querySelector("td[style*=border-left]"); // the divider is drawn along its left edge
   preview.classList.toggle("marked", !!text && state.layout === "side"); // the preview's own divider: only for the classic layout
-  if (text) preview.style.setProperty("--edge", `${text.getBoundingClientRect().left - preview.getBoundingClientRect().left}px`);
+  if (text) preview.style.setProperty("--edge", `${(text.getBoundingClientRect().left - preview.getBoundingClientRect().left) / zoom}px`);
   preview.style.setProperty("--line", tint(state.color));
   // Only when the layout really changed: typing more letters must not restart a move that is under way.
   if (animate && moved(before, measure())) {
@@ -410,12 +411,22 @@ function update(animate = true) {
 }
 
 // Where the square and each line are drawn right now (moving ones included), relative to the stage.
+// Narrow phones: a signature wider than the preview is shown smaller, as a phone's mail app would. The copy keeps its size.
+let zoom = 1;
+function scaleToFit() {
+  stage.style.zoom = "";
+  const table = preview.firstElementChild;
+  zoom = table ? Math.min(1, stage.clientWidth / table.offsetWidth) : 1;
+  if (zoom < 1) stage.style.zoom = zoom;
+}
+
+// Positions in the preview's own pixels (screen pixels divided by the zoom above), so moves stay true when it is shown smaller.
 function measure() {
   const o = stage.getBoundingClientRect();
   const at = new Map();
   for (const el of preview.querySelectorAll("[data-k]")) {
     const r = el.getBoundingClientRect();
-    at.set(el, { x: r.left - o.left, y: r.top - o.top, w: r.width, opacity: getComputedStyle(el).opacity });
+    at.set(el, { x: (r.left - o.left) / zoom, y: (r.top - o.top) / zoom, w: r.width / zoom, opacity: getComputedStyle(el).opacity });
   }
   return { at, height: preview.offsetHeight };
 }
@@ -570,7 +581,7 @@ document.getElementById("lang").addEventListener("click", () => {
 translate();
 place(tabButtons[0]);
 tabs.classList.add("ready"); // the pill glides only after its first placement
-addEventListener("resize", () => place(tabs.querySelector("[aria-pressed=true]")));
+addEventListener("resize", () => { place(tabs.querySelector("[aria-pressed=true]")); showLayout(); scaleToFit(); }); // the pills follow their buttons, the preview its width
 
 update(false);
 Promise.all(SOCIAL.map(([k]) => shape(k))).then(() => update(false));
