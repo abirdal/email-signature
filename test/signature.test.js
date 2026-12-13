@@ -102,7 +102,7 @@ test("no square without initials, no line without a square", () => {
 
 test("square alone when there is no text", () => {
   const { html } = render({ initials: "ks" });
-  assert.match(html, />KS<\/td><\/tr><\/table><\/td><\/tr><\/table>$/);
+  assert.match(html, />KS<\/td><\/tr><\/table> <\/td><\/tr><\/table>$/);
   assert.doesNotMatch(html, /border-left|&nbsp;<\/td>/);
 });
 
@@ -197,9 +197,11 @@ test("icon style: color or mono, anything else is color", () => {
   assert.equal(clean({}).iconStyle, "color");
 });
 
-test("inbox preview: lines stay apart when the tags are stripped", () => {
-  const plain = render(full).html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-  assert.equal(plain, "DA Deniz Arslan Operations Manager, Kestrel Studio +1 555 010 0100 deniz@example.com example.com");
+test("inbox preview: lines stay apart when the tags are stripped, in every layout", () => {
+  for (const layout of ["side", "stack", "compact", "card"]) {
+    const plain = render({ ...full, layout }).html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+    assert.match(plain, /^DA Deniz Arslan Operations Manager, Kestrel Studio \+1 555 010 0100 . deniz@example.com . example.com$|^DA Deniz Arslan Operations Manager, Kestrel Studio \+1 555 010 0100 deniz@example.com example.com$/, layout);
+  }
 });
 
 test("layouts: classic by default, unknown ones fall back to it", () => {

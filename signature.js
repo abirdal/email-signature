@@ -119,17 +119,18 @@ function render(input, keyed = false) {
   if (!rows.length && !mark && !image) return { html: "", text: "" };
 
   // The square, or the logo, at a given size. In its own table so a tall text column cannot stretch it.
+  // It ends with a space for the same reason the lines do: otherwise the inbox preview reads "ABAytaç".
   const rim = luminance(d.color) < 0.03; // a near-black square keeps a soft edge on dark backgrounds
   const markCell = (size, attrs = "") => {
     if (image) {
       const [w, h] = logoSize(d.logoW, d.logoH, size);
-      return `<td${cell("mark")} width="${w}"${attrs} style="width:${w}px;"><img${key("mark")} src="${esc(d.logo)}" width="${w}" height="${h}" alt="${esc(d.company || d.name)}" style="display:block;width:${w}px;height:${h}px;border:0;outline:none;"></td>`;
+      return `<td${cell("mark")} width="${w}"${attrs} style="width:${w}px;"><img${key("mark")} src="${esc(d.logo)}" width="${w}" height="${h}" alt="${esc(d.company || d.name)}" style="display:block;width:${w}px;height:${h}px;border:0;outline:none;"> </td>`;
     }
     if (!mark) return "";
     const fontSize = Math.round(size * { 1: 0.42, 2: 0.35, 3: 0.29 }[Array.from(mark).length]);
     return `<td${cell("mark")} width="${size}"${attrs} style="width:${size}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:separate;"><tr>` +
       `<td${key("mark")} width="${size}" height="${size}" align="center" valign="middle" bgcolor="${d.color}" style="width:${size}px;min-width:${size}px;height:${size}px;${rim ? `box-sizing:border-box;border:1px solid ${tint(d.color, 0.8)};` : ""}background-color:${d.color};border-radius:${Math.round(size / 5.2)}px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${rim ? size - 2 : size}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
-      `</tr></table></td>`;
+      `</tr></table> </td>`;
   };
   const table = (inner, style = "") => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};${style}">${inner}</table>`;
 
