@@ -133,8 +133,9 @@ function setMode(button) {
   const t = document.startViewTransition(apply);
   t.ready.then(() =>
     document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-      { duration: 700, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(mail)" },
+      // Starts at the button's size and at speed, so the press answers at once; slows as it reaches the far corner.
+      { clipPath: [`circle(${b.width / 2}px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 560, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", pseudoElement: "::view-transition-new(mail)" },
     ),
   ).catch(() => {});
   t.finished.finally(() => mail.classList.remove("switching"));
