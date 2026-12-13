@@ -50,11 +50,9 @@
     </form>
 
     <div class="mail" aria-label="Preview">
-      <div class="bar">
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <button class="reset" id="reset" type="button" aria-label="Reset" title="Reset">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.32-3.18M4.5 2.5v2.6h2.6"/></svg><span>Undo</span>
-        </button>
+      <div class="head" aria-hidden="true">
+        <p><span>To</span>Sam Carter</p>
+        <p><span>Subject</span>Notes from today</p>
       </div>
       <div class="body">
         <p>Hi Sam, notes from today are in the shared folder. See you Friday.</p>
@@ -63,8 +61,9 @@
     </div>
 
     <div class="actions">
-      <button class="btn primary" id="copy" type="button">Copy signature</button>
-      <button class="btn ghost" id="copy-html" type="button">Copy HTML</button>
+      <button class="btn primary" id="copy" type="button"><span>Copy signature</span><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Copied</span></button>
+      <button class="btn ghost" id="copy-html" type="button"><span>Copy HTML</span><span class="ok" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Copied</span></button>
+      <button class="btn ghost round" id="reset" type="button" aria-label="Reset" title="Reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.32-3.18M4.5 2.5v2.6h2.6"/></svg></button>
       <span class="status" id="status" role="status"></span>
     </div>
 

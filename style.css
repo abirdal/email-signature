@@ -122,24 +122,10 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 
 /* The mail window */
 .mail { background: #fff; color: #1d1d1f; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9); color-scheme: light; }
-.bar { height: 30px; background: #f2f2f4; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 12px; }
-.dots { display: flex; gap: 6px; }
-.dots i { width: 10px; height: 10px; border-radius: 50%; background: #d9d9de; }
-/* Reset: a quiet icon in the window bar, only there when there is something to reset; "Undo" for a few seconds after */
-.reset {
-  display: grid; place-items: center; height: 24px; min-width: 24px; padding: 0 6px; border: 0; border-radius: 999px;
-  background: none; color: #8e8e93; font-size: 12px; font-weight: 500; cursor: pointer;
-  transition: opacity 0.3s var(--ease), color 0.2s, background-color 0.2s, transform 0.2s var(--ease);
-}
-.reset:hover { color: #1d1d1f; background: rgba(0, 0, 0, 0.06); }
-.reset:active { transform: scale(0.92); }
-.reset:disabled { opacity: 0; pointer-events: none; }
-.reset:focus-visible { outline-color: #1d1d1f; }
-.reset svg, .reset span { grid-area: 1 / 1; transition: opacity 0.25s var(--ease), transform 0.35s var(--ease); }
-.reset svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.reset span { opacity: 0; transform: scale(0.9); }
-.reset.undo svg { opacity: 0; transform: rotate(-90deg); }
-.reset.undo span { opacity: 1; transform: none; }
+/* A compose window, as in Apple Mail: two quiet header lines, then the message */
+.head { padding: 0 24px; font-size: 13px; color: #1d1d1f; }
+.head p { display: flex; gap: 8px; height: 36px; align-items: center; border-bottom: 1px solid #ececf0; }
+.head span { color: #8e8e93; }
 .body { padding: 20px 24px 24px; font-size: 14px; }
 .sig { margin-top: 20px; position: relative; }
 #signature { position: relative; min-height: 52px; }
@@ -152,6 +138,7 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .btn {
+  display: inline-grid; place-items: center;
   height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font-weight: 500; font-size: 15px; cursor: pointer; white-space: nowrap;
   transition: transform 0.2s var(--ease), background-color 0.2s, box-shadow 0.2s;
 }
@@ -160,7 +147,21 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 .primary:hover { background: #fff; }
 .ghost { background: none; box-shadow: inset 0 0 0 1px var(--line); }
 .ghost:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
-.status { color: #7bd88f; font-size: 13px; }
+/* "✓ Copied" takes the label's place for a moment; both share one cell, so the button keeps its width */
+.btn > span { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; transition: opacity 0.25s var(--ease), transform 0.35s var(--ease); }
+.btn > .ok { opacity: 0; transform: translateY(6px); }
+.btn.ok > span:first-child { opacity: 0; transform: translateY(-6px); }
+.btn.ok > .ok { opacity: 1; transform: none; }
+.btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn.ok svg path { stroke-dasharray: 16; animation: tick 0.4s 0.1s var(--ease) both; }
+@keyframes tick { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+/* Reset: a round icon at the end of the row */
+.round { width: 44px; padding: 0; margin-left: auto; color: var(--muted); }
+.round:hover { color: var(--text); }
+.round:disabled { opacity: 0.3; cursor: default; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); transform: none; }
+/* Success is shown on the button; only problems need words on screen */
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.status.warn { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; flex-basis: 100%; color: #ffb340; font-size: 13px; }
 
 .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-top: 4px; border-radius: 999px; background: var(--field); }
 .tabs button { border: 0; background: none; padding: 5px 14px; border-radius: 999px; font-size: 13px; color: var(--muted); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
@@ -175,7 +176,8 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
   .hero { padding: 22px 0 18px; }
   .hero p { margin-top: 6px; }
   .grid { grid-template-columns: 1fr; grid-template-areas: "mail" "actions" "form" "howto"; gap: 14px; }
-  .bar { height: 24px; }
+  .head { padding: 0 16px; }
+  .head p { height: 32px; }
   .body { padding: 14px 16px 18px; }
   .sig { margin-top: 14px; }
   .panel { padding: 2px 18px; }

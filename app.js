@@ -44,7 +44,6 @@ fill();
 form.addEventListener("input", (e) => {
   if (!e.target.name || e.target.name === "logo") return; // the picker and the logo link have their own handlers
   state[e.target.name] = e.target.value;
-  forgetUndo();
   update();
 });
 
@@ -61,7 +60,6 @@ function checkLogo() {
   const url = logoInput.value.trim();
   const use = (logo, w = 0, h = 0) => {
     Object.assign(state, { logo, logoW: w, logoH: h });
-    forgetUndo();
     update();
   };
   if (!url) return use(""), tell(HINT);
@@ -154,38 +152,19 @@ function toHsv(color) {
 
 function setColor(color) {
   state.color = color;
-  forgetUndo();
   update();
 }
 
-// Reset (top right of the preview) goes back to the sample at once; for a few seconds the same button brings your details back.
+// Reset: back to the sample. The icon turns once, so the click is felt.
 const reset = document.getElementById("reset");
-let undo = null;
-let undoTimer;
 reset.addEventListener("click", () => {
-  const back = undo;
-  forgetUndo();
-  if (!back) {
-    undo = { ...state };
-    undoTimer = setTimeout(forgetUndo, 5000);
-  }
-  Object.assign(state, back || SAMPLE);
+  Object.assign(state, SAMPLE);
   showPicker(false);
   fill();
   update();
-  tell(state.logo ? "" : HINT);
+  tell(HINT);
+  if (!calm.matches) reset.firstElementChild.animate({ transform: ["rotate(0)", "rotate(-360deg)"] }, { duration: 600, easing: EASE });
 });
-function forgetUndo() {
-  undo = null;
-  clearTimeout(undoTimer);
-  showReset();
-}
-function showReset() {
-  reset.classList.toggle("undo", !!undo);
-  reset.setAttribute("aria-label", undo ? "Undo reset" : "Reset");
-  reset.title = undo ? "Undo" : "Reset";
-  reset.disabled = !undo && Object.keys(DEFAULTS).every((k) => state[k] === SAMPLE[k]);
-}
 
 function update(animate = true) {
   animate &&= !calm.matches;
@@ -207,7 +186,7 @@ function update(animate = true) {
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
   more.classList.toggle("on", !PRESETS.some(([c]) => c === state.color));
   more.style.setProperty("--c", state.color);
-  showReset();
+  reset.disabled = Object.keys(DEFAULTS).every((k) => state[k] === SAMPLE[k]);
   picker.style.setProperty("--c", state.color);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 }
@@ -299,16 +278,22 @@ function copyAttributes(cur, node) {
 }
 
 // Rich copy keeps the look for pasting into mail apps; "Copy HTML" gives the source.
-async function copy(rich) {
+async function copy(rich, button) {
   const { html, text } = render(state);
-  if (!html) return say("Nothing to copy yet.");
+  if (!html) return say("Nothing to copy yet.", true);
   const parts = rich ? { "text/html": html, "text/plain": text } : { "text/plain": html };
   try {
     const blobs = Object.fromEntries(Object.entries(parts).map(([type, s]) => [type, new Blob([s], { type })]));
     await navigator.clipboard.write([new ClipboardItem(blobs)]);
   } catch {
-    if (!legacyCopy(rich ? preview : html)) return say("Couldn’t copy. Select the signature and copy it by hand.");
+    if (!legacyCopy(rich ? preview : html)) return say("Couldn’t copy. Select the signature and copy it by hand.", true);
   }
+  // The button itself says it: "✓ Copied" for a moment. Screen readers hear it from the status line.
+  button.classList.remove("ok");
+  void button.offsetWidth; // a second click replays it
+  button.classList.add("ok");
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => button.classList.remove("ok"), 1800);
   say(rich ? "Copied. Paste it into your mail app." : "HTML copied.");
 }
 
@@ -324,14 +309,15 @@ function legacyCopy(what) {
 }
 
 let timer;
-function say(message) {
+function say(message, warn = false) {
   feedback.textContent = message;
+  feedback.classList.toggle("warn", warn);
   clearTimeout(timer);
   timer = setTimeout(() => (feedback.textContent = ""), 4000);
 }
 
-document.getElementById("copy").addEventListener("click", () => copy(true));
-document.getElementById("copy-html").addEventListener("click", () => copy(false));
+document.getElementById("copy").addEventListener("click", (e) => copy(true, e.currentTarget));
+document.getElementById("copy-html").addEventListener("click", (e) => copy(false, e.currentTarget));
 
 for (const tab of document.querySelectorAll("[data-tab]")) {
   tab.addEventListener("click", () => {
