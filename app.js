@@ -76,8 +76,14 @@ function use(logo, w = 0, h = 0, name = "") {
   update();
 }
 
-// Drawn at twice the size it shows in the signature (at most 240 × 104): sharp on high-resolution screens, light in the email.
-// Any image the browser can open works, SVG too; it always leaves as PNG, or JPEG when that is smaller and nothing is see-through.
+// Gmail refuses signatures over 10,000 characters, and an embedded image is written out as text (base64).
+// So the logo gets at most 7,000 of them, leaving room for the rest of the signature.
+const BUDGET = 7000;
+
+// Kept at twice the size it shows (at most 240 × 104), so it stays sharp on high-resolution screens.
+// First choice is a lossless PNG. If that is too long: JPEG on white, a little softer each try, then a smaller copy.
+// The logo always shows at the same size in the signature; only the detail behind it changes.
+// Any image the browser can open works, SVG too.
 async function readFile(file) {
   if (!file.type.startsWith("image/")) return tell("Choose an image file.", true);
   const url = URL.createObjectURL(file);
@@ -87,19 +93,30 @@ async function readFile(file) {
     await img.decode();
     const w = img.naturalWidth || 240;
     const h = img.naturalHeight || 104;
-    const k = Math.min(1, 240 / w, 104 / h);
-    const canvas = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let opaque = true;
-    for (let i = 3; i < pixels.length && opaque; i += 4) opaque = pixels[i] === 255;
-    const png = canvas.toDataURL("image/png");
-    const jpeg = opaque && canvas.toDataURL("image/jpeg", 0.92);
-    use(jpeg && jpeg.length < png.length ? jpeg : png, canvas.width, canvas.height, file.name);
+    let best;
+    for (const scale of [2, 1.5, 1]) {
+      const k = Math.min(1, (120 * scale) / w, (52 * scale) / h);
+      const draw = (white) => {
+        const canvas = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
+        const ctx = canvas.getContext("2d");
+        if (white) ctx.fillStyle = "#fff", ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas;
+      };
+      const tries = [[draw(false), "image/png"]];
+      const flat = draw(true);
+      for (const q of [0.9, 0.8, 0.7]) tries.push([flat, "image/jpeg", q]);
+      for (const [canvas, type, q] of tries) {
+        const data = canvas.toDataURL(type, q);
+        if (!best || data.length < best[0].length) best = [data, canvas.width, canvas.height];
+        if (data.length <= BUDGET) { best = [data, canvas.width, canvas.height]; break; }
+      }
+      if (best[0].length <= BUDGET) break;
+    }
+    use(...best, file.name);
     const shown = preview.querySelector("img");
-    tell(shown && canvas.width < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
+    tell(shown && w < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
   } catch {
     tell("Couldn’t open this image. Try a PNG or JPG.", true);
   } finally {
