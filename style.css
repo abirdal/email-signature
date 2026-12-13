@@ -30,7 +30,7 @@ button, input { font: inherit; color: inherit; }
 .foot a:hover { color: var(--text); }
 
 .hero { padding: 40px 0 28px; }
-h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.03em; }
+h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.03em; text-wrap: balance; }
 .hero p { margin-top: 10px; color: var(--muted); font-size: clamp(15px, 1.6vw, 17px); }
 
 /* Form on the left, preview and tools on the right; one column on phones */
