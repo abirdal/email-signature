@@ -1,0 +1,37 @@
+# Email Signature
+
+An email signature that looks right in Outlook, Gmail and Apple Mail.
+Fill in your details, copy, paste into your mail app. Done.
+
+- **Works everywhere.** Built with tables and inline styles, the one format every mail app reads the same way.
+- **Private.** Nothing is uploaded. Your details stay in your browser.
+- **No account, no ads, no tracking.**
+
+## How it looks
+
+A square with your initials, a thin line, then your name, title and contact details.
+You pick the colour of the square and the line.
+
+## Run it
+
+Open `index.html` in a browser. There is no build step and nothing to install.
+
+## Test
+
+```sh
+npm test
+```
+
+Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colours, links, empty fields.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `signature.js` | Turns your details into the signature HTML |
+| `app.js` | Form, preview and copy |
+| `style.css` | The page |
+
+## License
+
+MIT
