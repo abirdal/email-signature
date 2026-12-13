@@ -13,6 +13,8 @@ const TR = {
   "Phone": "Telefon",
   "Email": "E-posta",
   "Website": "Web sitesi",
+  "Social": "Sosyal",
+  "Username or link": "Kullanıcı adı ya da bağlantı",
   "None": "Yok",
   "Initials": "Baş harfler",
   "Image": "Görsel",

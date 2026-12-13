@@ -72,6 +72,12 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 .row input::placeholder { color: rgba(255, 255, 255, 0.28); }
 
 /* Swatches: a hidden radio inside a round label; the last one opens the picker */
+.nets { display: flex; gap: 8px; padding: 8px 0; }
+.nets button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: var(--field); color: var(--muted); cursor: pointer; transition: background-color 0.25s var(--ease), color 0.25s, transform 0.2s var(--ease); }
+.nets button:hover { color: var(--text); }
+.nets button:active { transform: scale(0.92); }
+.nets button[aria-pressed=true] { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+.nets svg { width: 14px; height: 14px; fill: currentColor; }
 .swatches { display: flex; gap: 10px; padding: 9px 0; justify-self: start; position: relative; }
 .swatch {
   position: relative; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--c); cursor: pointer;

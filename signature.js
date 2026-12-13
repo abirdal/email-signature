@@ -8,7 +8,7 @@ const PRESETS = [
   ["#b4532a", "Clay"],
   ["#7a2e3b", "Wine"],
 ];
-const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", color: "#1d1d1f", mark: "initials", logo: "", logoName: "", logoW: 0, logoH: 0 };
+const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", linkedin: "", x: "", instagram: "", github: "", initials: "", color: "#1d1d1f", mark: "initials", logo: "", logoName: "", logoW: 0, logoH: 0 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
@@ -55,6 +55,19 @@ function luminance(hex) {
 // White or ink on the square, whichever reads better.
 const inkOn = (bg) => (luminance(bg) > 0.2 ? INK : "#ffffff");
 
+// Social profiles: a full link, or just the username.
+const SOCIAL = [
+  ["linkedin", "LinkedIn", "https://www.linkedin.com/in/"],
+  ["x", "X", "https://x.com/"],
+  ["instagram", "Instagram", "https://www.instagram.com/"],
+  ["github", "GitHub", "https://github.com/"],
+];
+function profile(base, v) {
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^[\w.-]+\.[a-z]{2,}\//i.test(v)) return `https://${v}`;
+  return base + encodeURIComponent(v.replace(/^@/, ""));
+}
+
 function link(kind, v) {
   if (kind === "phone") return [`tel:${v.replace(/[^\d+]/g, "")}`, v];
   if (kind === "email") return [`mailto:${v}`, v];
@@ -88,6 +101,15 @@ function render(input, keyed = false) {
     `<div${key(k)} style="margin:0;font-size:${size}px;line-height:${lineHeight(size)}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
   const who = [d.name && row("name", 15, INK, esc(d.name), true), role && row("role", 13, MUTED, esc(role))].filter(Boolean);
   const reach = links.map(([k, h, t]) => row(k, 13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
+  // Social: small gray icons when the page drew them (input.icons), otherwise their names as quiet links.
+  const social = SOCIAL.filter(([k]) => d[k]).map(([k, label, base]) => [k, label, profile(base, d[k])]);
+  const icons = input?.icons;
+  if (social.length)
+    reach.push(icons
+      ? `<div${key("social")} style="margin:0;padding-top:6px;line-height:16px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>${social
+          .map(([k, label, href], i) => `<td${cell(k)} style="${i ? "padding-left:10px;" : ""}"><a href="${esc(href)}"><img src="${esc(icons[k])}" width="16" height="16" alt="${label}" style="display:block;width:16px;height:16px;border:0;"></a></td>`)
+          .join("")}</tr></table></div>`
+      : row("social", 13, MUTED, social.map(([, label, href]) => `<a href="${esc(href)}" style="color:${MUTED};text-decoration:none;">${label}</a>`).join("&nbsp;&nbsp;·&nbsp;&nbsp;")));
   const gap = who.length && reach.length ? [`<div${key("gap")} style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];
   const rows = [...who, ...gap, ...reach];
 
@@ -112,8 +134,8 @@ function render(input, keyed = false) {
 
   return {
     html: `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};"><tr>${square}${gutter}${text}</tr></table>`,
-    text: [d.name, role, ...links.map(([, , t]) => t)].filter(Boolean).join("\n"),
+    text: [d.name, role, ...links.map(([, , t]) => t), ...social.map(([, , href]) => href)].filter(Boolean).join("\n"),
   };
 }
 
-if (typeof module === "object") module.exports = { render, initials, inkOn, tint, PRESETS, DEFAULTS };
+if (typeof module === "object") module.exports = { render, initials, inkOn, tint, PRESETS, DEFAULTS, SOCIAL };
