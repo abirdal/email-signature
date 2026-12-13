@@ -8,7 +8,7 @@ const PRESETS = [
   ["#b4532a", "Clay"],
   ["#7a2e3b", "Wine"],
 ];
-const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", linkedin: "", instagram: "", x: "", youtube: "", initials: "", color: "#1d1d1f", mark: "initials", iconStyle: "color", logo: "", logoName: "", logoW: 0, logoH: 0 };
+const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", linkedin: "", instagram: "", x: "", youtube: "", initials: "", color: "#1d1d1f", mark: "initials", iconStyle: "color", layout: "side", logo: "", logoName: "", logoW: 0, logoH: 0 };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
@@ -24,6 +24,7 @@ function clean(input) {
   d.color = isHex(d.color) ? d.color.toLowerCase() : DEFAULTS.color;
   if (!["none", "initials", "logo"].includes(d.mark)) d.mark = "initials";
   if (!["color", "mono"].includes(d.iconStyle)) d.iconStyle = "color";
+  if (!["side", "stack", "compact", "card"].includes(d.layout)) d.layout = "side";
   for (const k of ["logoW", "logoH"]) if (!(d[k] > 0 && d[k] < 1e5)) d[k] = 0;
   return d;
 }
@@ -83,8 +84,8 @@ const lineHeight = (size) => Math.ceil((size + 6) / 2) * 2;
 
 // Mail apps need the logo's size written out (Outlook ignores CSS sizes): fit it, never enlarge it.
 // Even height, like the lines, so it centres on a whole pixel.
-function logoSize(w, h) {
-  const k = Math.min(1, LOGO_W / w, SIZE / h);
+function logoSize(w, h, size = SIZE) {
+  const k = Math.min(1, (LOGO_W * size) / SIZE / w, size / h);
   return [Math.round(w * k), Math.max(2, Math.round((h * k) / 2) * 2)];
 }
 
@@ -117,25 +118,60 @@ function render(input, keyed = false) {
 
   if (!rows.length && !mark && !image) return { html: "", text: "" };
 
-  const fontSize = { 1: 22, 2: 18, 3: 15 }[Array.from(mark).length];
-  // A near-black square would melt into a mail app's dark mode: a soft rim keeps its edge. Still 52 px in all.
-  const rim = luminance(d.color) < 0.03;
-  // The square sits in its own table so a tall text column cannot stretch it.
-  const [w, h] = image ? logoSize(d.logoW, d.logoH) : [SIZE, SIZE];
-  const square = image
-    ? `<td${cell("mark")} width="${w}" valign="middle" style="width:${w}px;"><img${key("mark")} src="${esc(d.logo)}" width="${w}" height="${h}" alt="${esc(d.company || d.name)}" style="display:block;width:${w}px;height:${h}px;border:0;outline:none;"></td>`
-    : mark
-    ? `<td${cell("mark")} width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:separate;"><tr>` +
-      `<td${key("mark")} width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;${rim ? `box-sizing:border-box;border:1px solid ${tint(d.color, 0.8)};` : ""}background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${rim ? SIZE - 2 : SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
-      `</tr></table></td>`
-    : "";
-  const gutter = square && rows.length ? `<td${cell("gutter")} width="18" style="width:18px;font-size:0;line-height:0;">&nbsp;</td>` : "";
-  const text = rows.length
-    ? `<td${cell("text")} valign="middle" style="${square ? `border-left:1px solid ${tint(d.color)};padding-left:18px;` : ""}">${rows.join("")}</td>`
-    : "";
+  // The square, or the logo, at a given size. In its own table so a tall text column cannot stretch it.
+  const rim = luminance(d.color) < 0.03; // a near-black square keeps a soft edge on dark backgrounds
+  const markCell = (size, attrs = "") => {
+    if (image) {
+      const [w, h] = logoSize(d.logoW, d.logoH, size);
+      return `<td${cell("mark")} width="${w}"${attrs} style="width:${w}px;"><img${key("mark")} src="${esc(d.logo)}" width="${w}" height="${h}" alt="${esc(d.company || d.name)}" style="display:block;width:${w}px;height:${h}px;border:0;outline:none;"></td>`;
+    }
+    if (!mark) return "";
+    const fontSize = Math.round(size * { 1: 0.42, 2: 0.35, 3: 0.29 }[Array.from(mark).length]);
+    return `<td${cell("mark")} width="${size}"${attrs} style="width:${size}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:separate;"><tr>` +
+      `<td${key("mark")} width="${size}" height="${size}" align="center" valign="middle" bgcolor="${d.color}" style="width:${size}px;min-width:${size}px;height:${size}px;${rim ? `box-sizing:border-box;border:1px solid ${tint(d.color, 0.8)};` : ""}background-color:${d.color};border-radius:${Math.round(size / 5.2)}px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${rim ? size - 2 : size}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
+      `</tr></table></td>`;
+  };
+  const table = (inner, style = "") => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};${style}">${inner}</table>`;
+
+  // Classic: the square on the left, a thin line in your color, then the lines.
+  const classic = () => {
+    const square = markCell(SIZE, ' valign="middle"');
+    const gutter = square && rows.length ? `<td${cell("gutter")} width="18" style="width:18px;font-size:0;line-height:0;">&nbsp;</td>` : "";
+    const text = rows.length ? `<td${cell("text")} valign="middle" style="${square ? `border-left:1px solid ${tint(d.color)};padding-left:18px;` : ""}">${rows.join("")}</td>` : "";
+    return table(`<tr>${square}${gutter}${text}</tr>`);
+  };
+
+  // Stacked: the square on top, then who you are, a short line in your color, then how to reach you.
+  const stack = () => {
+    const square = markCell(SIZE);
+    const accent = who.length && reach.length ? `<div${key("gap")} style="margin:10px 0;width:24px;height:2px;font-size:0;line-height:0;background-color:${d.color};">&nbsp;</div>` : "";
+    const lines = [...who, accent, ...reach].filter(Boolean);
+    return table(
+      (square ? `<tr><td${cell("top")} style="padding-bottom:${lines.length ? 14 : 0}px;">${table(`<tr>${square}</tr>`)}</td></tr>` : "") +
+      (lines.length ? `<tr><td${cell("text")}>${lines.join("")}</td></tr>` : ""));
+  };
+
+  // Compact: a smaller square beside the name; the contacts on one line, a dot between.
+  const compact = () => {
+    const square = markCell(40, ' valign="middle"');
+    const head = who.length ? `<td${cell("text")} valign="middle" style="${square ? "padding-left:12px;" : ""}">${who.join("")}</td>` : "";
+    // The plain space after the dot is where a narrow screen breaks the line; each contact stays whole.
+    const dot = `<span style="color:${tint(d.color, 0.6)};">&nbsp;&nbsp;·&nbsp;</span> `;
+    const contacts = links.length ? row("reach", 13, INK, links.map(([, h, t]) => `<a href="${esc(h)}" style="color:${INK};text-decoration:none;white-space:nowrap;">${esc(t)}</a>`).join(dot)) : "";
+    const below = [contacts, shown.length ? reach.at(-1) : ""].filter(Boolean); // the icons are the last line when there are any
+    return table(
+      (square || head ? `<tr><td${cell("top")}>${table(`<tr>${square}${head}</tr>`)}</td></tr>` : "") +
+      (below.length ? `<tr><td${cell("below")} style="padding-top:${square || head ? 12 : 0}px;">${below.join("")}</td></tr>` : ""));
+  };
+
+  // Card: the classic layout on a very light tint of your color. (Outlook draws the corners square.)
+  const card = () =>
+    table(`<tr><td${cell("card")} bgcolor="${tint(d.color, 0.07)}" style="background-color:${tint(d.color, 0.07)};border-radius:14px;padding:18px 22px;">${classic()}</td></tr>`, "border-collapse:separate;");
+
+  const html = { side: classic, stack, compact, card }[d.layout]();
 
   return {
-    html: `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};"><tr>${square}${gutter}${text}</tr></table>`,
+    html,
     text: [d.name, role, ...links.map(([, , t]) => t), ...social.map(([, , href]) => href)].filter(Boolean).join("\n"),
   };
 }

@@ -201,3 +201,23 @@ test("inbox preview: lines stay apart when the tags are stripped", () => {
   const plain = render(full).html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   assert.equal(plain, "DA Deniz Arslan Operations Manager, Kestrel Studio +1 555 010 0100 deniz@example.com example.com");
 });
+
+test("layouts: classic by default, unknown ones fall back to it", () => {
+  assert.equal(render({ ...full, layout: "nope" }).html, render(full).html);
+  assert.equal(render({ ...full, layout: "side" }).html, render(full).html);
+});
+
+test("layouts: each keeps every detail, and the copy has no preview keys", () => {
+  for (const layout of ["side", "stack", "compact", "card"]) {
+    const { html } = render({ ...full, layout });
+    for (const v of [full.name, "Operations Manager, Kestrel Studio", full.phone, full.email, full.website]) assert.ok(html.includes(v), `${layout}: ${v}`);
+    assert.ok(!/data-[kc]=/.test(html), layout);
+  }
+});
+
+test("layouts: compact puts the contacts on one line; card sits on a light tint", () => {
+  const compact = render({ ...full, layout: "compact" }).html;
+  assert.match(compact, /deniz@example\.com<\/a><span[^>]*>&nbsp;&nbsp;·&nbsp;<\/span> <a/);
+  assert.match(compact, /width="40"/);
+  assert.match(render({ ...full, layout: "card", color: "#1f6f5c" }).html, /bgcolor="#eff5f4"/);
+});

@@ -280,38 +280,16 @@ function tell(text, warn = false) {
   note.classList.toggle("warn", warn);
 }
 
-// Light or dark preview: how the signature looks when a mail app is in dark mode.
-// The new look opens as a circle from the button pressed, where the browser can (View Transitions); otherwise colors fade.
-const mail = document.querySelector(".mail");
-const modes = [...document.querySelectorAll("[data-mode]")];
-for (const button of modes) button.addEventListener("click", () => setMode(button));
-function setMode(button) {
-  const dark = button.dataset.mode === "dark";
-  if (dark === mail.classList.contains("dark")) return;
-  const apply = () => {
-    mail.classList.toggle("dark", dark);
-    for (const b of modes) b.setAttribute("aria-checked", b === button);
-  };
-  if (calm.matches || !document.startViewTransition) return apply();
-  const m = mail.getBoundingClientRect();
-  const b = button.getBoundingClientRect();
-  const x = b.left + b.width / 2 - m.left;
-  const y = b.top + b.height / 2 - m.top;
-  const r = Math.hypot(Math.max(x, m.width - x), Math.max(y, m.height - y));
-  mail.classList.add("switching"); // no color fades inside the circle
-  const t = document.startViewTransition(apply);
-  const root = document.documentElement;
-  root.style.setProperty("--x", `${x}px`);
-  root.style.setProperty("--y", `${y}px`);
-  // Starts at the button's size and at speed, so the press answers at once; slows as it reaches the far corner.
-  const reveal = { duration: 560, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "forwards" };
-  t.ready.then(() => {
-    root.animate({ clipPath: [`circle(${b.width / 2}px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { ...reveal, pseudoElement: "::view-transition-new(mail)" });
-    root.animate({ "--reveal": [`${b.width / 2}px`, `${r}px`] }, { ...reveal, pseudoElement: "::view-transition-old(mail)" });
-  }).catch(() => {});
-  t.finished.finally(() => mail.classList.remove("switching"));
+// Layout: four ways to lay out the same signature. A white pill slides to the chosen one.
+const layouts = [...document.querySelectorAll("[data-layout]")];
+for (const button of layouts) button.addEventListener("click", () => { state.layout = button.dataset.layout; update(); });
+function showLayout() {
+  const chosen = layouts.find((b) => b.dataset.layout === state.layout);
+  for (const b of layouts) b.setAttribute("aria-checked", b === chosen);
+  const bar = chosen.parentElement;
+  for (const [k, v] of Object.entries({ x: chosen.offsetLeft, y: chosen.offsetTop, w: chosen.offsetWidth, h: chosen.offsetHeight })) bar.style.setProperty(`--${k}`, `${v}px`);
+  requestAnimationFrame(() => bar.classList.add("ready")); // no slide on the first paint
 }
-
 // Picker
 function showPicker(yes) {
   picker.hidden = !yes;
@@ -401,7 +379,7 @@ function update(animate = true) {
   const before = animate && measure();
   morph(preview, Object.assign(document.createElement("template"), { innerHTML: sign(true).html }).content);
   const text = preview.querySelector("td[style*=border-left]"); // the divider is drawn along its left edge
-  preview.classList.toggle("marked", !!text);
+  preview.classList.toggle("marked", !!text && state.layout === "side"); // the preview's own divider: only for the classic layout
   if (text) preview.style.setProperty("--edge", `${text.getBoundingClientRect().left - preview.getBoundingClientRect().left}px`);
   preview.style.setProperty("--line", tint(state.color));
   // Only when the layout really changed: typing more letters must not restart a move that is under way.
@@ -414,6 +392,7 @@ function update(animate = true) {
   fileName.classList.toggle("empty", !state.logo);
   choose.textContent = t(state.logo ? "Remove" : "Choose");
   for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
+  showLayout();
   for (const row of form.querySelectorAll("[data-mark]")) row.hidden = !row.dataset.mark.split(" ").includes(state.mark);
   const social = SOCIAL.some(([k]) => !form.querySelector(`[data-social=${k}]`).hidden);
   iconRow.hidden = !social;

@@ -3,7 +3,7 @@
 **A signature that looks the same everywhere.**
 Fill in your details, copy, paste. It holds up in Outlook, Gmail and Apple Mail.
 
-![Two versions of the same signature, light and dark](og.png)
+![Two signatures made with it: Classic and Compact](og.png)
 
 Free and open source. No account, no ads, no tracking. Nothing leaves your browser.
 
@@ -13,7 +13,7 @@ Free and open source. No account, no ads, no tracking. Nothing leaves your brows
 - **A logo that stays put.** Your image is resized in the browser and built into the signature, so there is no link to break and nothing to host. Logo and icons together stay within Gmail’s 10,000-character limit.
 - **Social icons, if you want them.** LinkedIn, Instagram, X and YouTube, in their own colors or in yours. Off by default.
 - **Built the old way, on purpose.** Tables and inline styles: the one format every mail app reads the same way.
-- **See it in dark mode.** Check the signature on a dark background before you send it.
+- **Four layouts.** Classic, Stacked, Compact or Card.
 - **Short steps for each app.** Gmail, Outlook, Apple Mail and iPhone.
 - **English and Turkish.**
 
@@ -27,7 +27,7 @@ Open `index.html` in a browser. No build step, no dependencies. The whole page i
 npm test
 ```
 
-Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colors, logos and empty fields.
+Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colors, logos, layouts and empty fields.
 
 | File | What it does |
 | --- | --- |
