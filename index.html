@@ -36,17 +36,17 @@
 
   <div class="grid">
     <form class="panel" id="form">
-      <label class="row"><span>Name</span><input name="name" autocomplete="name" placeholder="Emma Clarke" spellcheck="false"></label>
-      <label class="row"><span>Title</span><input name="title" autocomplete="organization-title" placeholder="Operations Manager"></label>
-      <label class="row"><span>Company</span><input name="company" autocomplete="organization" placeholder="Birdal Studio"></label>
-      <label class="row"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="Optional" aria-describedby="phone-hint"><small id="phone-hint"></small></label>
-      <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="emma@example.com" spellcheck="false" aria-describedby="email-hint"><small id="email-hint"></small></label>
-      <label class="row"><span>Website</span><input name="website" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
+      <label class="row"><span>Name</span><input name="name" maxlength="60" autocomplete="name" placeholder="Emma Clarke" spellcheck="false"></label>
+      <label class="row"><span>Title</span><input name="title" maxlength="80" autocomplete="organization-title" placeholder="Operations Manager"></label>
+      <label class="row"><span>Company</span><input name="company" maxlength="80" autocomplete="organization" placeholder="Birdal Studio"></label>
+      <label class="row"><span>Phone</span><input name="phone" maxlength="20" type="tel" autocomplete="tel" placeholder="Optional" aria-describedby="phone-hint"><small id="phone-hint"></small></label>
+      <label class="row"><span>Email</span><input name="email" maxlength="100" type="email" autocomplete="email" placeholder="emma@example.com" spellcheck="false" aria-describedby="email-hint"><small id="email-hint"></small></label>
+      <label class="row"><span>Website</span><input name="website" maxlength="100" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
       <div class="row" role="group" aria-labelledby="social-label"><span id="social-label">Social</span><div class="nets"></div></div>
-      <label class="row" data-social="linkedin" hidden><span>LinkedIn</span><input name="linkedin" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
-      <label class="row" data-social="instagram" hidden><span>Instagram</span><input name="instagram" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
-      <label class="row" data-social="x" hidden><span>X</span><input name="x" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
-      <label class="row" data-social="youtube" hidden><span>YouTube</span><input name="youtube" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="linkedin" hidden><span>LinkedIn</span><input name="linkedin" maxlength="100" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="instagram" hidden><span>Instagram</span><input name="instagram" maxlength="100" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="x" hidden><span>X</span><input name="x" maxlength="100" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
+      <label class="row" data-social="youtube" hidden><span>YouTube</span><input name="youtube" maxlength="100" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
       <div class="row" data-icons role="radiogroup" aria-labelledby="icons-label" hidden><span id="icons-label">Icons</span>
         <div class="seg"><label><input type="radio" name="iconStyle" value="color">Brand</label><label><input type="radio" name="iconStyle" value="mono">Mono</label></div>
       </div>
