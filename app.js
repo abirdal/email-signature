@@ -38,6 +38,7 @@ for (const [value, label] of MORE) {
 
 function fill() {
   for (const input of form.querySelectorAll("input[name]:not([type=radio])")) input.value = state[input.name];
+  form.elements.logo.value = state.logo.startsWith("data:") ? state.logoName : state.logo; // a file shows its name
 }
 fill();
 
@@ -47,21 +48,81 @@ form.addEventListener("input", (e) => {
   update();
 });
 
-// Logo: a link to an image on your own site. The browser loads it to learn its size; mail apps load it from there too.
+// Logo image: a file, made into a small PNG here and embedded in the signature, or a link to an image on your own site.
 const logoInput = form.elements.logo;
+const fileInput = document.getElementById("file");
+const choose = document.getElementById("choose");
+const logoRow = logoInput.closest(".row");
 const note = document.getElementById("logo-note");
-const HINT = "Right-click your logo on your website, then Copy Image Address.";
+const HINT = "Choose your logo, drop it here, or paste a link.";
+const isFile = () => state.logo.startsWith("data:");
 let probe;
+
+choose.addEventListener("click", () => {
+  if (!isFile()) return fileInput.click();
+  logoInput.value = "";
+  use("");
+  tell(HINT);
+  logoInput.focus();
+});
+fileInput.addEventListener("change", () => {
+  if (fileInput.files[0]) readFile(fileInput.files[0]);
+  fileInput.value = "";
+});
+logoInput.addEventListener("paste", (e) => {
+  const file = e.clipboardData?.files[0];
+  if (file) { e.preventDefault(); readFile(file); }
+});
+logoRow.addEventListener("dragover", (e) => { e.preventDefault(); logoRow.classList.add("drop"); });
+logoRow.addEventListener("dragleave", () => logoRow.classList.remove("drop"));
+logoRow.addEventListener("drop", (e) => {
+  e.preventDefault();
+  logoRow.classList.remove("drop");
+  if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+});
+
+function use(logo, w = 0, h = 0, name = "") {
+  Object.assign(state, { logo, logoW: w, logoH: h, logoName: name });
+  update();
+}
+
+// Drawn at twice the size it shows in the signature (at most 240 × 104): sharp on high-resolution screens, light in the email.
+// Any image the browser can open works, SVG too; it always leaves as PNG, or JPEG when that is smaller and nothing is see-through.
+async function readFile(file) {
+  if (!file.type.startsWith("image/")) return tell("Choose an image file.", true);
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const w = img.naturalWidth || 240;
+    const h = img.naturalHeight || 104;
+    const k = Math.min(1, 240 / w, 104 / h);
+    const canvas = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let opaque = true;
+    for (let i = 3; i < pixels.length && opaque; i += 4) opaque = pixels[i] === 255;
+    const png = canvas.toDataURL("image/png");
+    const jpeg = opaque && canvas.toDataURL("image/jpeg", 0.92);
+    logoInput.value = file.name;
+    use(jpeg && jpeg.length < png.length ? jpeg : png, canvas.width, canvas.height, file.name);
+    const shown = preview.querySelector("img");
+    tell(shown && canvas.width < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
+  } catch {
+    tell("Couldn’t open this image. Try a PNG or JPG.", true);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 logoInput.addEventListener("input", () => {
   clearTimeout(probe);
   probe = setTimeout(checkLogo, 300);
 });
 function checkLogo() {
   const url = logoInput.value.trim();
-  const use = (logo, w = 0, h = 0) => {
-    Object.assign(state, { logo, logoW: w, logoH: h });
-    update();
-  };
   if (!url) return use(""), tell(HINT);
   if (!/^https:\/\//i.test(url)) return use(""), tell("Use a link that starts with https://", true);
   if (/\.svg([?#]|$)/i.test(url)) return use(""), tell("Use a PNG or JPG. Outlook and Gmail don’t show SVG.", true);
@@ -180,6 +241,8 @@ function update(animate = true) {
     glide(before, measure());
   }
   form.elements.initials.placeholder = initials(state.name);
+  logoInput.readOnly = isFile();
+  choose.textContent = isFile() ? "Remove" : "Choose";
   for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
   for (const row of form.querySelectorAll("[data-mark]")) row.hidden = row.dataset.mark !== state.mark;
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;

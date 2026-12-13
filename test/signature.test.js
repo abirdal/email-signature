@@ -129,8 +129,15 @@ test("logo: fits 120x52, never enlarged, even height", () => {
   assert.equal(size(2000, 100), "120x6");
 });
 
-test("logo: only an https link with a known size is used", () => {
-  for (const bad of ["http://example.com/a.png", "javascript:alert(1)", "data:image/png;base64,AAAA", "//example.com/a.png", ""])
+test("logo: an uploaded PNG or JPEG is embedded as is", () => {
+  for (const type of ["png", "jpeg"]) {
+    const src = `data:image/${type};base64,iVBORw0KGgo+/=`;
+    assert.match(render({ ...logo, logo: src }).html, new RegExp(`<img src="data:image/${type};base64,iVBORw0KGgo\\+/=" width="120" height="30"`));
+  }
+});
+
+test("logo: only an https link or an embedded PNG/JPEG with a known size is used", () => {
+  for (const bad of ["http://example.com/a.png", "javascript:alert(1)", "data:image/svg+xml;base64,AAAA", "data:text/html;base64,AAAA", 'data:image/png;base64,AA"><script>', "//example.com/a.png", ""])
     assert.doesNotMatch(render({ ...logo, logo: bad }).html, /<img/, bad);
   assert.doesNotMatch(render({ ...logo, logoW: 0 }).html, /<img/);
   assert.doesNotMatch(render({ ...logo, logoW: "x" }).html, /<img/);

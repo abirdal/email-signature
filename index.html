@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; form-action 'none'; base-uri 'none'">
 <title>Email Signature</title>
 <meta name="description" content="An email signature that looks right in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.">
 <meta name="theme-color" content="#000000">
@@ -36,7 +36,14 @@
         <div class="seg"><label><input type="radio" name="mark" value="initials">Initials</label><label><input type="radio" name="mark" value="logo">Image</label></div>
       </div>
       <label class="row" data-mark="initials"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
-      <label class="row" data-mark="logo"><span>Link</span><input name="logo" type="url" inputmode="url" placeholder="https://…/logo.png" spellcheck="false" autocapitalize="off" autocomplete="off"><small id="logo-note"></small></label>
+      <div class="row" data-mark="logo"><span id="image-label">Image</span>
+        <div class="pick">
+          <input name="logo" aria-labelledby="image-label" type="url" inputmode="url" placeholder="Choose a file or paste a link" spellcheck="false" autocapitalize="off" autocomplete="off">
+          <button type="button" class="choose" id="choose">Choose</button>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+        <small id="logo-note"></small>
+      </div>
       <div class="row" role="radiogroup" aria-labelledby="colour"><span id="colour">Colour</span>
         <div class="swatches">
           <div class="picker" id="picker" hidden>
@@ -50,10 +57,7 @@
     </form>
 
     <div class="mail" aria-label="Preview">
-      <div class="head" aria-hidden="true">
-        <p><span>To</span>Sam Carter</p>
-        <p><span>Subject</span>Notes from today</p>
-      </div>
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="body">
         <p>Hi Sam, notes from today are in the shared folder. See you Friday.</p>
         <div class="sig"><div id="signature"></div></div>
