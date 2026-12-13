@@ -6,12 +6,13 @@ const PRESETS = [
   ["#1e3a5f", "Navy"],
   ["#1f6f5c", "Forest"],
   ["#b4532a", "Clay"],
-  ["#d2d2d7", "Silver"],
+  ["#7a2e3b", "Wine"],
 ];
-const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", square: "#1f6f5c", line: "#1f6f5c" };
+const DEFAULTS = { name: "", title: "", company: "", phone: "", email: "", website: "", initials: "", color: "#1f6f5c" };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1d1d1f";
 const MUTED = "#6e6e73";
+const LINE = "#d9d9de";
 const SIZE = 52;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -20,10 +21,7 @@ const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c);
 function clean(input) {
   const d = { ...DEFAULTS };
   for (const k in DEFAULTS) if (typeof input?.[k] === "string") d[k] = input[k].trim();
-  if (!isHex(d.square)) d.square = DEFAULTS.square;
-  if (!isHex(d.line)) d.line = DEFAULTS.line;
-  d.square = d.square.toLowerCase();
-  d.line = d.line.toLowerCase();
+  d.color = isHex(d.color) ? d.color.toLowerCase() : DEFAULTS.color;
   return d;
 }
 
@@ -57,35 +55,34 @@ function link(kind, v) {
 function render(input) {
   const d = clean(input);
   const mark = initials(d.name, d.initials);
-  const role = [d.title, d.company].filter(Boolean);
+  const role = [d.title, d.company].filter(Boolean).join(", ");
   const links = ["phone", "email", "website"].filter((k) => d[k]).map((k) => link(k, d[k]));
 
-  const dot = `<span style="color:#c7c7cc;">&nbsp;&middot;</span> `; // lines may break after a dot, never inside an item
+  // Who you are on top, how to reach you below, one item per line.
   const row = (size, color, content, bold) =>
     `<div style="margin:0;font-size:${size}px;line-height:${size + 6}px;color:${color};${bold ? "font-weight:600;" : ""}">${content}</div>`;
-  const rows = [
-    d.name && row(15, INK, esc(d.name), true),
-    role.length && row(13, MUTED, role.map(esc).join(dot)),
-    links.length && row(13, MUTED, links.map(([h, t]) => `<a href="${esc(h)}" style="color:${MUTED};text-decoration:none;white-space:nowrap;">${esc(t).replace(/ /g, "&nbsp;")}</a>`).join(dot)),
-  ].filter(Boolean);
+  const who = [d.name && row(15, INK, esc(d.name), true), role && row(13, MUTED, esc(role))].filter(Boolean);
+  const reach = links.map(([h, t]) => row(13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
+  const gap = who.length && reach.length ? [`<div style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];
+  const rows = [...who, ...gap, ...reach];
 
   if (!rows.length && !mark) return { html: "", text: "" };
 
   const fontSize = { 1: 22, 2: 18, 3: 15 }[Array.from(mark).length];
   // The square sits in its own table so a tall text column cannot stretch it.
   const square = mark
-    ? `<td width="${SIZE}" valign="middle" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
-      `<td width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.square}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;background-color:${d.square};border-radius:10px;color:${inkOn(d.square)};font-size:${fontSize}px;font-weight:700;line-height:${SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
+    ? `<td width="${SIZE}" valign="top" style="width:${SIZE}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>` +
+      `<td width="${SIZE}" height="${SIZE}" align="center" valign="middle" bgcolor="${d.color}" style="width:${SIZE}px;min-width:${SIZE}px;height:${SIZE}px;background-color:${d.color};border-radius:10px;color:${inkOn(d.color)};font-size:${fontSize}px;font-weight:700;line-height:${SIZE}px;mso-line-height-rule:exactly;text-align:center;letter-spacing:0.5px;">${esc(mark)}</td>` +
       `</tr></table></td>` +
       (rows.length ? `<td width="16" style="width:16px;font-size:0;line-height:0;">&nbsp;</td>` : "")
     : "";
   const text = rows.length
-    ? `<td valign="middle" style="${mark ? `border-left:2px solid ${d.line};padding-left:16px;` : ""}">${rows.join("")}</td>`
+    ? `<td valign="top" style="${mark ? `border-left:1px solid ${LINE};padding-left:16px;` : ""}">${rows.join("")}</td>`
     : "";
 
   return {
     html: `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:${FONT};"><tr>${square}${text}</tr></table>`,
-    text: [d.name, role.join(" · "), links.map(([, t]) => t).join(" · ")].filter(Boolean).join("\n"),
+    text: [d.name, role, ...links.map(([, t]) => t)].filter(Boolean).join("\n"),
   };
 }
 

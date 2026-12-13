@@ -32,16 +32,15 @@ test("full signature: tables and inline styles only", () => {
   assert.match(html, /^<table [^>]*role="presentation"/);
   assert.doesNotMatch(html, /<style|class=|<script|<img/);
   assert.match(html, /bgcolor="#1f6f5c"/);
-  assert.match(html, /border-left:2px solid #1f6f5c/);
+  assert.match(html, /border-left:1px solid #d9d9de/);
   assert.match(html, />DA<\/td>/);
-  assert.match(html, />\+1&nbsp;555&nbsp;010&nbsp;0100</);
   assert.match(html, /href="tel:\+15550100100"/);
   assert.match(html, /href="mailto:deniz@example.com"/);
   assert.match(html, /href="https:\/\/example.com"[^>]*>example.com</);
 });
 
 test("plain text version", () => {
-  assert.equal(render(full).text, "Deniz Arslan\nOperations Manager · Kestrel Studio\n+1 555 010 0100 · deniz@example.com · example.com");
+  assert.equal(render(full).text, "Deniz Arslan\nOperations Manager, Kestrel Studio\n+1 555 010 0100\ndeniz@example.com\nexample.com");
 });
 
 test("everything the user types is escaped", () => {
@@ -60,7 +59,7 @@ test("website: scheme added for the link, hidden in the text", () => {
 
 test("empty fields leave no gaps", () => {
   const { html, text } = render({ name: "Deniz Arslan", email: "deniz@example.com" });
-  assert.equal((html.match(/<div /g) || []).length, 2);
+  assert.equal((html.match(/<div /g) || []).length, 3); // name, gap, email
   assert.equal(text, "Deniz Arslan\ndeniz@example.com");
   assert.deepEqual(render({}), { html: "", text: "" });
   assert.deepEqual(render({ name: "   " }), { html: "", text: "" });
@@ -79,13 +78,17 @@ test("square alone when there is no text", () => {
 });
 
 test("bad colours fall back, good ones are lower-cased", () => {
-  const { html } = render({ name: "A B", square: "red", line: "#ABCDEF" });
-  assert.match(html, new RegExp(`bgcolor="${DEFAULTS.square}"`));
-  assert.match(html, /border-left:2px solid #abcdef/);
-  assert.doesNotMatch(render({ name: "A B", square: "#fff;x:y" }).html, /x:y/);
+  assert.match(render({ name: "A B", color: "red" }).html, new RegExp(`bgcolor="${DEFAULTS.color}"`));
+  assert.match(render({ name: "A B", color: "#ABCDEF" }).html, /bgcolor="#abcdef"/);
+  assert.doesNotMatch(render({ name: "A B", color: "#fff;x:y" }).html, /x:y/);
+});
+
+test("no gap line unless both parts are there", () => {
+  assert.doesNotMatch(render({ name: "A B", title: "Designer" }).html, /font-size:8px/);
+  assert.doesNotMatch(render({ email: "a@example.com" }).html, /font-size:8px/);
 });
 
 test("odd input does not throw", () => {
   assert.doesNotThrow(() => render(null));
-  assert.doesNotThrow(() => render({ name: 42, title: {}, square: null }));
+  assert.doesNotThrow(() => render({ name: 42, title: {}, color: null }));
 });

@@ -20,72 +20,65 @@
 
 <main>
   <section class="hero">
-    <h1>An email signature<br>that doesn’t break.</h1>
-    <p>Looks right in Outlook, Gmail and Apple Mail. Copy, paste, done.</p>
+    <h1>An email signature that doesn’t break.</h1>
+    <p>Looks right in Outlook, Gmail and Apple Mail. Nothing leaves your browser.</p>
   </section>
 
   <div class="grid">
     <form class="panel" id="form">
-      <label class="field"><span>Name</span><input name="name" autocomplete="name" spellcheck="false"></label>
-      <label class="field"><span>Title</span><input name="title" autocomplete="organization-title"></label>
-      <label class="field"><span>Company</span><input name="company" autocomplete="organization"></label>
-      <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" spellcheck="false"></label>
-      <label class="field"><span>Website</span><input name="website" autocomplete="url" spellcheck="false" autocapitalize="off"></label>
-      <label class="field"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
-      <fieldset class="field"><legend>Square</legend><div class="swatches" data-key="square"></div></fieldset>
-      <fieldset class="field"><legend>Line</legend><div class="swatches" data-key="line"></div></fieldset>
+      <label class="row"><span>Name</span><input name="name" autocomplete="name" placeholder="Your name" spellcheck="false"></label>
+      <label class="row"><span>Title</span><input name="title" autocomplete="organization-title" placeholder="Optional"></label>
+      <label class="row"><span>Company</span><input name="company" autocomplete="organization" placeholder="Optional"></label>
+      <label class="row"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="Optional"></label>
+      <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="Optional" spellcheck="false"></label>
+      <label class="row"><span>Website</span><input name="website" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
+      <label class="row"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+      <div class="row" role="radiogroup" aria-labelledby="colour"><span id="colour">Colour</span><div class="swatches"></div></div>
     </form>
 
-    <section class="out" aria-label="Preview">
-      <div class="mail">
-        <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="head">To <b>sam@example.com</b> · Subject <b>Friday plan</b></div>
-        <div class="body">
-          <p>Hi Sam,</p>
-          <p>Notes from today are in the shared folder. See you Friday.</p>
-          <div class="sig" id="signature"></div>
-        </div>
+    <div class="mail" aria-label="Preview">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="body">
+        <p>Hi Sam, notes from today are in the shared folder. See you Friday.</p>
+        <div class="sig" id="signature"></div>
       </div>
+    </div>
 
-      <div class="actions">
-        <button class="btn primary" id="copy" type="button">Copy signature</button>
-        <button class="btn ghost" id="copy-html" type="button">Copy HTML</button>
-        <span class="status" id="status" role="status"></span>
-      </div>
+    <div class="actions">
+      <button class="btn primary" id="copy" type="button">Copy signature</button>
+      <button class="btn ghost" id="copy-html" type="button">Copy HTML</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
 
-      <div class="howto">
-        <div class="tabs" role="group" aria-label="Mail app">
-          <button type="button" data-tab="gmail" aria-pressed="true">Gmail</button>
-          <button type="button" data-tab="outlook" aria-pressed="false">Outlook</button>
-          <button type="button" data-tab="apple" aria-pressed="false">Apple Mail</button>
-          <button type="button" data-tab="iphone" aria-pressed="false">iPhone</button>
-        </div>
-        <ol data-steps="gmail">
-          <li>Settings → See all settings → General.</li>
-          <li>Signature → Create new, then paste.</li>
-          <li>Scroll down and Save Changes.</li>
-        </ol>
-        <ol data-steps="outlook" hidden>
-          <li>Settings → Accounts → Signatures.</li>
-          <li>Add signature, paste, then Save.</li>
-          <li>Classic Outlook: File → Options → Mail → Signatures.</li>
-        </ol>
-        <ol data-steps="apple" hidden>
-          <li>Mail → Settings → Signatures, then +.</li>
-          <li>Untick “Always match my default message font”.</li>
-          <li>Paste into the signature box.</li>
-        </ol>
-        <ol data-steps="iphone" hidden>
-          <li>Settings → Apps → Mail → Signature.</li>
-          <li>Paste. The style drops at first.</li>
-          <li>Shake the phone and tap Undo to bring it back.</li>
-        </ol>
+    <div class="howto">
+      <div class="tabs" role="group" aria-label="Mail app">
+        <button type="button" data-tab="gmail" aria-pressed="true">Gmail</button>
+        <button type="button" data-tab="outlook" aria-pressed="false">Outlook</button>
+        <button type="button" data-tab="apple" aria-pressed="false">Apple Mail</button>
+        <button type="button" data-tab="iphone" aria-pressed="false">iPhone</button>
       </div>
-    </section>
+      <ol data-steps="gmail">
+        <li>Settings → See all settings → General.</li>
+        <li>Signature → Create new, then paste.</li>
+        <li>Scroll down and Save Changes.</li>
+      </ol>
+      <ol data-steps="outlook" hidden>
+        <li>Settings → Accounts → Signatures.</li>
+        <li>Add signature, paste, then Save.</li>
+        <li>Classic Outlook: File → Options → Mail → Signatures.</li>
+      </ol>
+      <ol data-steps="apple" hidden>
+        <li>Mail → Settings → Signatures, then +.</li>
+        <li>Untick “Always match my default message font”.</li>
+        <li>Paste into the signature box.</li>
+      </ol>
+      <ol data-steps="iphone" hidden>
+        <li>Settings → Apps → Mail → Signature.</li>
+        <li>Paste. The style drops at first.</li>
+        <li>Shake the phone and tap Undo to bring it back.</li>
+      </ol>
+    </div>
   </div>
 </main>
-
-<footer>Nothing is uploaded. Your details stay in this browser.</footer>
 </body>
 </html>

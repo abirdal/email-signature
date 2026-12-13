@@ -9,8 +9,8 @@ Fill in your details, copy, paste into your mail app. Done.
 
 ## How it looks
 
-A square with your initials, a thin line, then your name, title and contact details.
-You pick the colour of the square and the line.
+A square with your initials, a thin grey line, then your name and title, with your contact details below.
+You pick the colour of the square. Leave a field empty and it stays out of the signature.
 
 ## Run it
 

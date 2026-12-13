@@ -12,15 +12,14 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 }
 
-// Colour pickers: the presets, then one custom colour.
-for (const box of form.querySelectorAll(".swatches")) {
-  const key = box.dataset.key;
-  for (const [value, label] of PRESETS) {
-    box.insertAdjacentHTML("beforeend", `<label class="swatch"><input type="radio" name="${key}" value="${value}" aria-label="${label}"></label>`);
-    box.lastElementChild.style.setProperty("--c", value);
-  }
-  box.insertAdjacentHTML("beforeend", `<label class="swatch custom"><input type="color" data-key="${key}" aria-label="Custom colour"></label>`);
+// Colour: the presets, then one custom colour.
+const swatches = form.querySelector(".swatches");
+for (const [value, label] of PRESETS) {
+  swatches.insertAdjacentHTML("beforeend", `<label class="swatch"><input type="radio" name="color" value="${value}" aria-label="${label}"></label>`);
+  swatches.lastElementChild.style.setProperty("--c", value);
 }
+swatches.insertAdjacentHTML("beforeend", `<label class="swatch custom"><input type="color" data-key="color" aria-label="Custom colour"></label>`);
+const custom = swatches.lastElementChild;
 
 for (const input of form.querySelectorAll("input[name]:not([type=radio])")) input.value = state[input.name];
 
@@ -33,14 +32,10 @@ function update() {
   const { html } = render(state);
   preview.innerHTML = html;
   form.elements.initials.placeholder = initials(state.name);
-  for (const key of ["square", "line"]) {
-    const value = state[key];
-    for (const radio of form.querySelectorAll(`input[name=${key}]`)) radio.checked = radio.value === value;
-    const custom = form.querySelector(`input[data-key=${key}]`);
-    custom.value = value;
-    custom.parentElement.classList.toggle("on", !PRESETS.some(([c]) => c === value));
-    custom.parentElement.style.setProperty("--c", value);
-  }
+  for (const radio of form.elements.color) radio.checked = radio.value === state.color;
+  custom.firstElementChild.value = state.color;
+  custom.classList.toggle("on", !PRESETS.some(([c]) => c === state.color));
+  custom.style.setProperty("--c", state.color);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 }
 
