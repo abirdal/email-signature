@@ -2,7 +2,7 @@
 
 const KEY = "signature";
 // The form starts empty; until something is typed, the preview shows this sample person.
-const SAMPLE = { name: "Emma Clarke", title: "Operations Manager", company: "Birdal Studio", email: "emma@example.com" };
+const SAMPLE = { name: "Emma Clarke", title: "Operations Manager", company: "Birdal Studio", email: "emma@example.com" }; // in Turkish: a Turkish person (i18n.js)
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
 const EASE = "cubic-bezier(0.45, 0, 0.25, 1)"; // moves: one even glide, no long tail that reads as a second step
 const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // fades in and out
@@ -119,7 +119,7 @@ function iconSrc(d) {
 
 const TEXT = ["name", "title", "company", "phone", "email", "website", "initials", ...SOCIAL.map(([k]) => k)];
 const blank = () => TEXT.every((k) => !state[k]);
-const shown = () => (blank() ? { ...state, ...SAMPLE } : state);
+const shown = () => (blank() ? { ...state, ...Object.fromEntries(Object.entries(SAMPLE).map(([k, v]) => [k, t(v)])) } : state);
 function sign(keyed = false) {
   const d = shown();
   return render({ ...d, iconSrc: iconSrc(d) }, keyed);
