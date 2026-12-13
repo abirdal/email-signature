@@ -104,11 +104,12 @@ function render(input, keyed = false) {
   const who = [d.name && row("name", 15, INK, esc(d.name), true), role && row("role", 13, MUTED, esc(role))].filter(Boolean);
   const reach = links.map(([k, h, t]) => row(k, 13, INK, `<a href="${esc(h)}" style="color:${INK};text-decoration:none;">${esc(t)}</a>`));
   // Social: small square icons the page draws (input.iconSrc, PNG), each linking to the profile.
+  // Keyed like the lines, so in the preview each icon comes and goes softly too.
   const social = SOCIAL.filter(([k]) => d[k]).map(([k, label, base]) => [k, label, profile(base, d[k])]);
   const shown = social.filter(([k]) => input?.iconSrc?.[k]);
   if (shown.length)
     reach.push(`<div${key("social")} style="margin:0;padding-top:8px;line-height:${ICON}px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>${shown
-      .map(([k, label, href], i) => `<td${cell(k)} style="${i ? "padding-left:8px;" : ""}"><a href="${esc(href)}"><img src="${esc(input.iconSrc[k])}" width="${ICON}" height="${ICON}" alt="${label}" style="display:block;width:${ICON}px;height:${ICON}px;border:0;"></a></td>`)
+      .map(([k, label, href], i) => `<td${key(k)} style="${i ? "padding-left:8px;" : ""}"><a href="${esc(href)}"><img src="${esc(input.iconSrc[k])}" width="${ICON}" height="${ICON}" alt="${label}" style="display:block;width:${ICON}px;height:${ICON}px;border:0;"></a></td>`)
       .join("")}</tr></table></div>`);
   const gap = who.length && reach.length ? [`<div${key("gap")} style="font-size:8px;line-height:8px;">&nbsp;</div>`] : [];
   const rows = [...who, ...gap, ...reach];

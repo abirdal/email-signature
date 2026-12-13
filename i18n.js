@@ -67,6 +67,8 @@ const TR = {
   "Couldn’t open this image. Try a PNG or JPG.": "Bu görsel açılamadı. PNG ya da JPG deneyin.",
   "Too long for Gmail. Try fewer icons or a simpler logo.": "Gmail için fazla uzun. Daha az ikon ya da daha sade bir logo deneyin.",
   "Fill in your details first.": "Önce bilgilerinizi girin.",
+  "This doesn’t look like an email address.": "Bu bir e-posta adresine benzemiyor.",
+  "This doesn’t look like a phone number.": "Bu bir telefon numarasına benzemiyor.",
   "Couldn’t copy. Select the signature and copy it by hand.": "Kopyalanamadı. İmzayı seçip elle kopyalayın.",
   "Copied. Paste it into your mail app.": "Kopyalandı. E-posta uygulamanıza yapıştırın.",
   "HTML copied.": "HTML kopyalandı.",

@@ -148,7 +148,28 @@ form.addEventListener("input", (e) => {
   if (!e.target.name) return; // the picker's own fields have their own handlers
   state[e.target.name] = e.target.value;
   update();
+  if (e.target.name in CHECKS) check(e.target.name, true);
 });
+
+// Email and phone: a quiet note if one looks wrong, once you leave the field. It never stops the copy.
+const CHECKS = {
+  email: [(v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), "This doesn’t look like an email address."],
+  phone: [(v) => /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 7, "This doesn’t look like a phone number."],
+};
+function check(name, typing = false) {
+  const input = form.elements[name];
+  const hint = input.nextElementSibling;
+  const v = input.value.trim();
+  const bad = !!v && !CHECKS[name][0](v);
+  if (bad && typing) return; // while typing, a note only goes away, it never appears
+  hint.textContent = bad ? t(CHECKS[name][1]) : "";
+  hint.classList.toggle("warn", bad);
+  input.toggleAttribute("aria-invalid", bad);
+}
+for (const name in CHECKS) {
+  form.elements[name].addEventListener("change", () => check(name));
+  check(name);
+}
 
 // Logo: an image file, made into a small PNG here and embedded in the signature. Nothing is uploaded anywhere.
 const fileInput = document.getElementById("file");
@@ -366,6 +387,7 @@ reset.addEventListener("click", () => {
   Object.assign(state, DEFAULTS);
   showPicker(false);
   fill();
+  for (const name in CHECKS) check(name);
   for (const row of form.querySelectorAll("[data-social]")) row.hidden = !state[row.dataset.social];
   update();
   tell("");
