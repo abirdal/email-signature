@@ -379,11 +379,27 @@ function say(message, warn = false) {
 document.getElementById("copy").addEventListener("click", (e) => copy(true, e.currentTarget));
 document.getElementById("copy-html").addEventListener("click", (e) => copy(false, e.currentTarget));
 
-for (const tab of document.querySelectorAll("[data-tab]")) {
+// How-to tabs: one pill slides to the chosen app; its steps rise in, one after another.
+const tabs = document.querySelector(".tabs");
+const tabButtons = [...tabs.querySelectorAll("[data-tab]")];
+function place(tab) {
+  for (const [k, v] of Object.entries({ x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight })) tabs.style.setProperty(`--${k}`, `${v}px`);
+}
+for (const tab of tabButtons) {
   tab.addEventListener("click", () => {
-    for (const t of document.querySelectorAll("[data-tab]")) t.setAttribute("aria-pressed", t === tab);
-    for (const ol of document.querySelectorAll("[data-steps]")) ol.hidden = ol.dataset.steps !== tab.dataset.tab;
+    if (tab.getAttribute("aria-pressed") === "true") return;
+    for (const t of tabButtons) t.setAttribute("aria-pressed", t === tab);
+    place(tab);
+    for (const ol of document.querySelectorAll("[data-steps]")) {
+      ol.hidden = ol.dataset.steps !== tab.dataset.tab;
+      if (!ol.hidden && !calm.matches)
+        [...ol.children].forEach((li, i) =>
+          li.animate({ opacity: [0, 1], transform: ["translateY(4px)", "none"] }, { duration: 360, delay: i * 50, easing: SOFT, fill: "backwards" }));
+    }
   });
 }
+place(tabButtons[0]);
+tabs.classList.add("ready"); // the pill glides only after its first placement
+addEventListener("resize", () => place(tabs.querySelector("[aria-pressed=true]")));
 
 update(false);
