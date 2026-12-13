@@ -1,11 +1,11 @@
 # Email Signature
 
-**An email signature that doesn’t break.**
-Fill in your details, copy, paste. It looks the same in Outlook, Gmail and Apple Mail.
+**An email signature that looks the same everywhere.**
+Fill in your details, copy, paste. It holds up in Outlook, Gmail and Apple Mail.
 
 ![Two versions of the same signature, light and dark](og.png)
 
-Free and open source. No account, no ads, no tracking. Nothing leaves your browser.
+Free and open source. No account, no ads, no tracking. Your details stay in your browser.
 
 ## What you get
 
