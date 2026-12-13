@@ -1,23 +1,24 @@
-# Email Signature
+# Signature
 
-An email signature that looks right in Outlook, Gmail and Apple Mail.
-Fill in your details, copy, paste into your mail app. Done.
+**An email signature that doesn’t break.**
+Fill in your details, copy, paste. It looks the same in Outlook, Gmail and Apple Mail.
 
-- **Works everywhere.** Built with tables and inline styles, the one format every mail app reads the same way.
-- **Private.** Nothing is uploaded. Your details stay in your browser.
-- **No account, no ads, no tracking.**
+![Two versions of the same signature, light and dark](og.png)
 
-## How it looks
+Free and open source. No account, no ads, no tracking. Nothing leaves your browser.
 
-A square with your initials, a thin line in a soft tint of the same colour, then your name and title, with your contact details below.
-You pick the colour of the square (black by default). Leave a field empty and it stays out of the signature.
+## What you get
 
-Prefer your own logo? Choose **Image** and pick a PNG, JPG or SVG. Your browser resizes it and embeds it in the signature,
-so it is never uploaded anywhere. The logo fits 120 × 52, is never enlarged, and is stored at twice that size to stay sharp.
+- **Your mark, or none.** A square with your initials, your own logo, or just your name.
+- **A logo that stays put.** Your image is resized in the browser and built into the signature, so there is no link to break and nothing to host. It is kept small enough for Gmail’s 10,000-character limit.
+- **Built the old way, on purpose.** Tables and inline styles: the one format every mail app reads the same way.
+- **See it in dark mode.** Check the signature on a dark background before you send it.
+- **Short steps for each app.** Gmail, Outlook, Apple Mail and iPhone.
+- **English and Turkish.**
 
 ## Run it
 
-Open `index.html` in a browser. There is no build step and nothing to install.
+Open `index.html` in a browser. No build step, no dependencies. The whole page is about 18 KB gzipped.
 
 ## Test
 
@@ -25,15 +26,18 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 npm test
 ```
 
-Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colours, links, empty fields.
-
-## Files
+Needs Node 20 or later. The tests cover the signature itself: escaping, initials, colors, logos and empty fields.
 
 | File | What it does |
 | --- | --- |
 | `signature.js` | Turns your details into the signature HTML |
 | `app.js` | Form, preview and copy |
+| `i18n.js` | Turkish interface |
 | `style.css` | The page |
+
+## Feedback
+
+Found a bug or missing something? [Open an issue](https://github.com/abirdal/email-signature/issues), or [write to me](https://aytacbirdal.com/contact/).
 
 ## License
 

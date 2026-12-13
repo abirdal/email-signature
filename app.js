@@ -22,13 +22,13 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 }
 
-// Colour: five presets in the form; the last swatch opens the picker.
+// Color: five presets in the form; the last swatch opens the picker.
 const swatches = form.querySelector(".swatches");
 for (const [value, label] of PRESETS) {
   swatches.insertAdjacentHTML("beforeend", `<label class="swatch"><input type="radio" name="color" value="${value}" aria-label="${label}"></label>`);
   swatches.lastElementChild.style.setProperty("--c", value);
 }
-swatches.insertAdjacentHTML("beforeend", `<button type="button" class="swatch more" aria-label="More colours" aria-expanded="false" aria-controls="picker"></button>`);
+swatches.insertAdjacentHTML("beforeend", `<button type="button" class="swatch more" aria-label="More colors" aria-expanded="false" aria-controls="picker"></button>`);
 const more = swatches.lastElementChild;
 const palette = picker.querySelector(".palette");
 for (const [value, label] of MORE) {
@@ -85,7 +85,7 @@ const BUDGET = 7000;
 // The logo always shows at the same size in the signature; only the detail behind it changes.
 // Any image the browser can open works, SVG too.
 async function readFile(file) {
-  if (!file.type.startsWith("image/")) return tell("Choose an image file.", true);
+  if (!file.type.startsWith("image/")) return tell(t("Choose an image file."), true);
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -116,9 +116,9 @@ async function readFile(file) {
     }
     use(...best, file.name);
     const shown = preview.querySelector("img");
-    tell(shown && w < 2 * shown.width ? "Tip: a larger image looks sharper on high-resolution screens." : "");
+    tell(shown && w < 2 * shown.width ? t("Tip: a larger image looks sharper on high-resolution screens.") : "");
   } catch {
-    tell("Couldn’t open this image. Try a PNG or JPG.", true);
+    tell(t("Couldn’t open this image. Try a PNG or JPG."), true);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -129,7 +129,7 @@ function tell(text, warn = false) {
 }
 
 // Light or dark preview: how the signature looks when a mail app is in dark mode.
-// The new look opens as a circle from the button pressed, where the browser can (View Transitions); otherwise colours fade.
+// The new look opens as a circle from the button pressed, where the browser can (View Transitions); otherwise colors fade.
 const mail = document.querySelector(".mail");
 const modes = [...document.querySelectorAll("[data-mode]")];
 for (const button of modes) button.addEventListener("click", () => setMode(button));
@@ -146,7 +146,7 @@ function setMode(button) {
   const x = b.left + b.width / 2 - m.left;
   const y = b.top + b.height / 2 - m.top;
   const r = Math.hypot(Math.max(x, m.width - x), Math.max(y, m.height - y));
-  mail.classList.add("switching"); // no colour fades inside the circle
+  mail.classList.add("switching"); // no color fades inside the circle
   const t = document.startViewTransition(apply);
   t.ready.then(() =>
     document.documentElement.animate(
@@ -183,7 +183,7 @@ hex.addEventListener("input", () => {
   if (isHex(color)) { setColor(color); sync(); }
 });
 
-// Any colour: saturation and brightness in the area, hue on the slider. Follows the pointer without lag.
+// Any color: saturation and brightness in the area, hue on the slider. Follows the pointer without lag.
 area.addEventListener("pointerdown", (e) => { area.setPointerCapture(e.pointerId); drag(e); });
 area.addEventListener("pointermove", (e) => area.hasPointerCapture(e.pointerId) && drag(e));
 area.addEventListener("lostpointercapture", () => preview.classList.remove("live"));
@@ -200,9 +200,9 @@ function free() {
   setColor(toHex(hsv));
   sync(false);
 }
-// Picker controls follow the colour; fromColour re-reads hue etc. from the hex.
-function sync(fromColour = true) {
-  if (fromColour) hsv = toHsv(state.color);
+// Picker controls follow the color; fromColor re-reads hue etc. from the hex.
+function sync(fromColor = true) {
+  if (fromColor) hsv = toHsv(state.color);
   picker.style.setProperty("--hue", hsv[0]);
   area.style.setProperty("--x", `${hsv[1] * 100}%`);
   area.style.setProperty("--y", `${(1 - hsv[2]) * 100}%`);
@@ -254,11 +254,11 @@ function update(animate = true) {
     glide(before, measure());
   }
   form.elements.initials.placeholder = initials(state.name);
-  fileName.textContent = state.logo ? state.logoName || "Logo" : "Any image";
+  fileName.textContent = state.logo ? state.logoName || "Logo" : t("Any image");
   fileName.classList.toggle("empty", !state.logo);
-  choose.textContent = state.logo ? "Remove" : "Choose";
+  choose.textContent = t(state.logo ? "Remove" : "Choose");
   for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
-  for (const row of form.querySelectorAll("[data-mark]")) row.hidden = row.dataset.mark !== state.mark;
+  for (const row of form.querySelectorAll("[data-mark]")) row.hidden = !row.dataset.mark.split(" ").includes(state.mark);
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
   more.classList.toggle("on", !PRESETS.some(([c]) => c === state.color));
@@ -312,7 +312,7 @@ function fadeAway(el, was) {
 }
 
 // Update the preview in place rather than redrawing it: elements keep their identity,
-// so colours glide (CSS transitions) and the glide above knows what moved, came or went.
+// so colors glide (CSS transitions) and the glide above knows what moved, came or went.
 function morph(from, to) {
   if (keyOf(to.firstElementChild)) return morphKeyed(from, to);
   const old = [...from.childNodes];
@@ -357,13 +357,13 @@ function copyAttributes(cur, node) {
 // Rich copy keeps the look for pasting into mail apps; "Copy HTML" gives the source.
 async function copy(rich, button) {
   const { html, text } = render(state);
-  if (!html) return say("Nothing to copy yet.", true);
+  if (!html) return say(t("Nothing to copy yet."), true);
   const parts = rich ? { "text/html": html, "text/plain": text } : { "text/plain": html };
   try {
     const blobs = Object.fromEntries(Object.entries(parts).map(([type, s]) => [type, new Blob([s], { type })]));
     await navigator.clipboard.write([new ClipboardItem(blobs)]);
   } catch {
-    if (!legacyCopy(rich ? preview : html)) return say("Couldn’t copy. Select the signature and copy it by hand.", true);
+    if (!legacyCopy(rich ? preview : html)) return say(t("Couldn’t copy. Select the signature and copy it by hand."), true);
   }
   // The button itself says it: "✓ Copied" for a moment. Screen readers hear it from the status line.
   button.classList.remove("ok");
@@ -371,7 +371,7 @@ async function copy(rich, button) {
   button.classList.add("ok");
   clearTimeout(button.timer);
   button.timer = setTimeout(() => button.classList.remove("ok"), 1800);
-  say(rich ? "Copied. Paste it into your mail app." : "HTML copied.");
+  say(t(rich ? "Copied. Paste it into your mail app." : "HTML copied."));
 }
 
 // Older browsers: copy a selection instead.
@@ -415,6 +415,18 @@ for (const tab of tabButtons) {
     }
   });
 }
+// Language: English or Turkish, remembered in this browser. Turkish is the first choice on Turkish devices.
+document.getElementById("lang").addEventListener("click", () => {
+  lang = lang === "tr" ? "en" : "tr";
+  try { localStorage.setItem("lang", lang); } catch {}
+  translate();
+  tell("");
+  feedback.textContent = "";
+  update(false);
+  place(tabs.querySelector("[aria-pressed=true]"));
+});
+
+translate();
 place(tabButtons[0]);
 tabs.classList.add("ready"); // the pill glides only after its first placement
 addEventListener("resize", () => place(tabs.querySelector("[aria-pressed=true]")));

@@ -23,8 +23,9 @@ button, input { font: inherit; color: inherit; }
 
 .top { display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid var(--line); }
 .brand { font-weight: 600; letter-spacing: -0.01em; }
-.top a { color: var(--muted); font-size: 14px; text-decoration: none; transition: color 0.2s; }
-.top a:hover { color: var(--text); }
+.top nav { display: flex; gap: 20px; }
+.top a, .top button { color: var(--muted); font: inherit; font-size: 14px; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.2s; }
+.top a:hover, .top button:hover { color: var(--text); }
 
 .hero { padding: 40px 0 28px; }
 h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.03em; }
@@ -170,7 +171,7 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 /* In the preview the divider is drawn here, so it can grow and shrink with the signature; the copied HTML keeps its border */
 #signature td[data-c=text] { border-left-color: transparent !important; }
 #signature.marked::before { content: ""; position: absolute; left: var(--edge); top: 0; bottom: 0; width: 1px; background: var(--line); transition: background-color 0.5s var(--ease), left 0.36s cubic-bezier(0.45, 0, 0.25, 1); }
-/* Colour changes glide instead of snapping; while dragging in the picker they follow at once */
+/* Color changes glide instead of snapping; while dragging in the picker they follow at once */
 .sig td, .sig div, .sig a { transition: background-color 0.5s var(--ease), border-color 0.5s var(--ease), color 0.5s var(--ease); }
 .live td, .live div, .live a, .live::before { transition: none !important; }
 
@@ -233,10 +234,12 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
   .swatches { padding: 8px 0; }
 }
 
-/* The smallest phones: the six colours still fit on one line */
+/* The smallest phones: the six colors and the logo choices still fit on one line */
 @media (max-width: 360px) {
   .swatches { gap: 6px; }
   .swatch { width: 24px; height: 24px; }
+  .panel { padding: 2px 14px; }
+  .seg label { padding: 4px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

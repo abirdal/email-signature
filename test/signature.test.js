@@ -31,7 +31,7 @@ test("full signature: tables and inline styles only", () => {
   const { html } = render(full);
   assert.match(html, /^<table [^>]*role="presentation"/);
   assert.doesNotMatch(html, /<style|class=|<script|<img/);
-  assert.match(html, /bgcolor="#1d1d1f"/); // Graphite, the first colour, is the default
+  assert.match(html, /bgcolor="#1d1d1f"/); // Graphite, the first color, is the default
   assert.match(html, /border-left:1px solid #99999a/);
   assert.match(html, />DA<\/td>/);
   assert.match(html, /href="tel:\+15550100100"/);
@@ -51,7 +51,7 @@ test("a near-black square gets a soft rim, so it still shows on dark backgrounds
   }
 });
 
-test("line is a soft tint of the colour", () => {
+test("line is a soft tint of the color", () => {
   assert.equal(tint("#1f6f5c"), "#9abeb6");
   assert.equal(tint("#000000"), "#8c8c8c");
   assert.equal(tint("#ffffff"), "#ffffff");
@@ -63,7 +63,7 @@ test("line keys only in the preview, never in the copy", () => {
   assert.deepEqual(keys, ["mark", "name", "role", "gap", "phone", "email", "website"]);
 });
 
-test("line heights are even, so the centred square sits on whole pixels", () => {
+test("line heights are even, so the centered square sits on whole pixels", () => {
   const heights = [...render(full).html.matchAll(/line-height:(\d+)px;[^"]*color/g)].map((m) => +m[1]);
   assert.ok(heights.length >= 5 && heights.every((h) => h % 2 === 0), heights.join(","));
 });
@@ -106,7 +106,7 @@ test("square alone when there is no text", () => {
   assert.doesNotMatch(html, /border-left|&nbsp;<\/td>/);
 });
 
-test("bad colours fall back, good ones are lower-cased", () => {
+test("bad colors fall back, good ones are lower-cased", () => {
   assert.match(render({ name: "A B", color: "red" }).html, new RegExp(`bgcolor="${DEFAULTS.color}"`));
   assert.match(render({ name: "A B", color: "#ABCDEF" }).html, /bgcolor="#abcdef"/);
   assert.doesNotMatch(render({ name: "A B", color: "#fff;x:y" }).html, /x:y/);
@@ -129,7 +129,7 @@ test("logo: an image with fixed size instead of the square", () => {
   const { html } = render(logo);
   assert.match(html, /<img src="data:image\/png;base64,iVBORw0KGgo\+\/=" width="120" height="30" alt="Kestrel Studio" style="display:block;width:120px;height:30px;border:0;outline:none;">/);
   assert.doesNotMatch(html, /bgcolor/);
-  assert.match(html, /border-left:1px solid #99999a/); // the line still takes the colour
+  assert.match(html, /border-left:1px solid #99999a/); // the line still takes the color
 });
 
 test("logo: fits 120x52, never enlarged, even height", () => {
@@ -164,4 +164,13 @@ test("logo: alt falls back to the name; initials mode ignores the logo", () => {
   assert.match(render({ ...logo, mark: "initials" }, true).html, /<td data-k="mark"/);
   assert.match(render(logo, true).html, /<td data-c="mark"[^]*<td data-c="gutter"[^]*<td data-c="text"/);
   assert.doesNotMatch(render(logo).html + render(full).html, /data-[kc]=/);
+});
+
+test("no logo: just the lines, no square and no divider", () => {
+  const { html, text } = render({ ...full, mark: "none" });
+  assert.doesNotMatch(html, /bgcolor|<img|border-left/);
+  assert.match(html, /Deniz Arslan/);
+  assert.equal(text, render(full).text);
+  assert.equal(render({ mark: "none" }).html, ""); // nothing at all to show
+  assert.match(render({ ...full, mark: "odd" }).html, /bgcolor/); // unknown choice falls back to initials
 });

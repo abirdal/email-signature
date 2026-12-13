@@ -7,15 +7,29 @@
 <title>Email Signature</title>
 <meta name="description" content="An email signature that looks right in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.">
 <meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sign.aytacbirdal.com/">
+<meta property="og:title" content="An email signature that doesn’t break">
+<meta property="og:description" content="Looks right in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.">
+<meta property="og:image" content="https://sign.aytacbirdal.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A clean email signature: a square with initials, a thin line, then name, title and contact details.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="signature.js" defer></script>
+<script src="i18n.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header class="top">
   <span class="brand">Signature</span>
-  <a href="https://github.com/abirdal/email-signature">Source ↗</a>
+  <nav>
+    <a href="https://aytacbirdal.com/contact/">Feedback</a>
+    <a href="https://github.com/abirdal/email-signature">Source ↗</a>
+    <button type="button" id="lang" lang="tr">Türkçe</button>
+  </nav>
 </header>
 
 <main>
@@ -33,7 +47,7 @@
       <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="Optional" spellcheck="false"></label>
       <label class="row"><span>Website</span><input name="website" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
       <div class="row" role="radiogroup" aria-labelledby="logo-label"><span id="logo-label">Logo</span>
-        <div class="seg"><label><input type="radio" name="mark" value="initials">Initials</label><label><input type="radio" name="mark" value="logo">Image</label></div>
+        <div class="seg"><label><input type="radio" name="mark" value="none">None</label><label><input type="radio" name="mark" value="initials">Initials</label><label><input type="radio" name="mark" value="logo">Image</label></div>
       </div>
       <label class="row" data-mark="initials"><span>Initials</span><input name="initials" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
       <div class="row" data-mark="logo"><span id="image-label">Image</span>
@@ -44,13 +58,13 @@
         </div>
         <small id="logo-note"></small>
       </div>
-      <div class="row" role="radiogroup" aria-labelledby="colour"><span id="colour">Colour</span>
+      <div class="row" data-mark="initials logo" role="radiogroup" aria-labelledby="color"><span id="color">Color</span>
         <div class="swatches">
           <div class="picker" id="picker" hidden>
             <div class="area" aria-hidden="true"></div>
             <input type="range" min="0" max="359" aria-label="Hue">
             <div class="palette"></div>
-            <label class="hex"><span>#</span><input maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Hex colour"><i aria-hidden="true"></i></label>
+            <label class="hex"><span>#</span><input maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Hex color"><i aria-hidden="true"></i></label>
           </div>
         </div>
       </div>
@@ -96,7 +110,7 @@
       </ol>
       <ol data-steps="apple" hidden>
         <li>Mail → Settings → Signatures, then +.</li>
-        <li>Untick “Always match my default message font”.</li>
+        <li>Uncheck “Always match my default message font”.</li>
         <li>Paste into the signature box.</li>
       </ol>
       <ol data-steps="iphone" hidden>

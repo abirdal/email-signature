@@ -22,7 +22,7 @@ function clean(input) {
   const d = { ...DEFAULTS };
   for (const k in DEFAULTS) if (typeof input?.[k] === typeof DEFAULTS[k]) d[k] = typeof d[k] === "string" ? input[k].trim() : input[k];
   d.color = isHex(d.color) ? d.color.toLowerCase() : DEFAULTS.color;
-  if (d.mark !== "logo") d.mark = "initials";
+  if (!["none", "initials", "logo"].includes(d.mark)) d.mark = "initials";
   for (const k of ["logoW", "logoH"]) if (!(d[k] > 0 && d[k] < 1e5)) d[k] = 0;
   return d;
 }
@@ -37,7 +37,7 @@ function initials(name, own = "") {
   return (first(words[0]) + (words.length > 1 ? first(words.at(-1)) : "")).toLocaleUpperCase();
 }
 
-// The line: the chosen colour, faded towards white, so it echoes the square without competing.
+// The line: the chosen color, faded towards white, so it echoes the square without competing.
 function tint(hex, amount = 0.45) {
   const mix = (i) => Math.round(255 + (parseInt(hex.slice(i, i + 2), 16) - 255) * amount).toString(16).padStart(2, "0");
   return `#${mix(1)}${mix(3)}${mix(5)}`;
@@ -63,7 +63,7 @@ function link(kind, v) {
 }
 
 // keyed: the preview marks each line (data-k) so it can animate lines in and out. The copied HTML never has them.
-// Even line heights: the centred square then always rests on a whole pixel, so it never snaps the last half pixel late.
+// Even line heights: the centered square then always rests on a whole pixel, so it never snaps the last half pixel late.
 const lineHeight = (size) => Math.ceil((size + 6) / 2) * 2;
 
 // Mail apps need the logo's size written out (Outlook ignores CSS sizes): fit it, never enlarge it.
@@ -77,7 +77,7 @@ function render(input, keyed = false) {
   const d = clean(input);
   // The logo is a PNG/JPEG made in the browser and embedded in the signature. Its size must be known.
   const image = d.mark === "logo" && /^data:image\/(png|jpeg);base64,[a-z0-9+/=]+$/i.test(d.logo) && d.logoW && d.logoH;
-  const mark = d.mark === "logo" ? "" : initials(d.name, d.initials);
+  const mark = d.mark === "initials" ? initials(d.name, d.initials) : "";
   const role = [d.title, d.company].filter(Boolean).join(", ");
   const links = ["phone", "email", "website"].filter((k) => d[k]).map((k) => [k, ...link(k, d[k])]);
 
