@@ -174,3 +174,25 @@ test("no logo: just the lines, no square and no divider", () => {
   assert.equal(render({ mark: "none" }).html, ""); // nothing at all to show
   assert.match(render({ ...full, mark: "odd" }).html, /bgcolor/); // unknown choice falls back to initials
 });
+
+test("social: an icon per profile, username or full link", () => {
+  const src = { linkedin: "data:image/png;base64,AAAA", x: "data:image/png;base64,BBBB", github: "data:image/png;base64,CCCC" };
+  const { html, text } = render({ name: "A", linkedin: "deniz", x: "@deniz", github: "https://github.com/deniz", iconSrc: src });
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/deniz"><img src="data:image\/png;base64,AAAA" width="18" height="18" alt="LinkedIn"/);
+  assert.match(html, /href="https:\/\/x\.com\/deniz"/);
+  assert.match(html, /href="https:\/\/github\.com\/deniz"/);
+  assert.equal((html.match(/<img/g) || []).length, 3);
+  assert.match(text, /https:\/\/www\.linkedin\.com\/in\/deniz/);
+});
+
+test("social: a link without https gets it; nothing without a drawn icon", () => {
+  assert.match(render({ instagram: "instagram.com/deniz/", iconSrc: { instagram: "data:image/png;base64,AA" } }).html, /href="https:\/\/instagram\.com\/deniz\/"/);
+  assert.doesNotMatch(render({ name: "A", linkedin: "deniz" }).html, /<img/);
+});
+
+test("icon style: color or mono, anything else is color", () => {
+  const { clean } = require("../signature.js");
+  assert.equal(clean({ iconStyle: "mono" }).iconStyle, "mono");
+  assert.equal(clean({ iconStyle: "rainbow" }).iconStyle, "color");
+  assert.equal(clean({}).iconStyle, "color");
+});

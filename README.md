@@ -10,7 +10,8 @@ Free and open source. No account, no ads, no tracking. Nothing leaves your brows
 ## What you get
 
 - **Your mark, or none.** A square with your initials, your own logo, or just your name.
-- **A logo that stays put.** Your image is resized in the browser and built into the signature, so there is no link to break and nothing to host. It is kept small enough for Gmail’s 10,000-character limit.
+- **A logo that stays put.** Your image is resized in the browser and built into the signature, so there is no link to break and nothing to host. Logo and icons together stay within Gmail’s 10,000-character limit.
+- **Social icons, if you want them.** LinkedIn, X, Instagram and GitHub, in their own colors or in yours. Off by default.
 - **Built the old way, on purpose.** Tables and inline styles: the one format every mail app reads the same way.
 - **See it in dark mode.** Check the signature on a dark background before you send it.
 - **Short steps for each app.** Gmail, Outlook, Apple Mail and iPhone.
@@ -18,7 +19,7 @@ Free and open source. No account, no ads, no tracking. Nothing leaves your brows
 
 ## Run it
 
-Open `index.html` in a browser. No build step, no dependencies. The whole page is about 18 KB gzipped.
+Open `index.html` in a browser. No build step, no dependencies. The whole page is about 23 KB gzipped.
 
 ## Test
 

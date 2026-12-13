@@ -15,11 +15,13 @@ const TR = {
   "Website": "Web sitesi",
   "Social": "Sosyal",
   "Username or link": "Kullanıcı adı ya da bağlantı",
+  "Icons": "İkonlar",
+  "Brand": "Orijinal",
+  "Mono": "Tek renk",
   "None": "Yok",
   "Initials": "Baş harfler",
   "Image": "Görsel",
   "Color": "Renk",
-  "Your name": "Adınız",
   "Optional": "İsteğe bağlı",
   "Any image": "Herhangi bir görsel",
   "Choose": "Seç",
@@ -63,7 +65,8 @@ const TR = {
   "Choose an image file.": "Bir görsel dosyası seçin.",
   "Tip: a larger image looks sharper on high-resolution screens.": "İpucu: daha büyük bir görsel, yüksek çözünürlüklü ekranlarda daha net görünür.",
   "Couldn’t open this image. Try a PNG or JPG.": "Bu görsel açılamadı. PNG ya da JPG deneyin.",
-  "Nothing to copy yet.": "Henüz kopyalanacak bir şey yok.",
+  "Too long for Gmail. Try fewer icons or a simpler logo.": "Gmail için fazla uzun. Daha az ikon ya da daha sade bir logo deneyin.",
+  "Fill in your details first.": "Önce bilgilerinizi girin.",
   "Couldn’t copy. Select the signature and copy it by hand.": "Kopyalanamadı. İmzayı seçip elle kopyalayın.",
   "Copied. Paste it into your mail app.": "Kopyalandı. E-posta uygulamanıza yapıştırın.",
   "HTML copied.": "HTML kopyalandı.",
@@ -71,7 +74,7 @@ const TR = {
 const EN = Object.fromEntries(Object.entries(TR).map(([en, tr]) => [tr, en]));
 
 let lang = (() => {
-  try { return localStorage.getItem("lang") || (navigator.language.startsWith("tr") ? "tr" : "en"); } catch { return "en"; }
+  try { return localStorage.getItem("lang") || "en"; } catch { return "en"; }
 })();
 
 const t = (en) => (lang === "tr" && TR[en]) || en;

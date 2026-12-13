@@ -25,11 +25,7 @@
 <body>
 <header class="top">
   <span class="brand">Signature</span>
-  <nav>
-    <a href="https://aytacbirdal.com/contact/">Feedback</a>
-    <a href="https://github.com/abirdal/email-signature">Source ↗</a>
-    <button type="button" id="lang" lang="tr">Türkçe</button>
-  </nav>
+  <button type="button" id="lang" lang="tr">Türkçe</button>
 </header>
 
 <main>
@@ -40,17 +36,20 @@
 
   <div class="grid">
     <form class="panel" id="form">
-      <label class="row"><span>Name</span><input name="name" autocomplete="name" placeholder="Your name" spellcheck="false"></label>
-      <label class="row"><span>Title</span><input name="title" autocomplete="organization-title" placeholder="Optional"></label>
-      <label class="row"><span>Company</span><input name="company" autocomplete="organization" placeholder="Optional"></label>
+      <label class="row"><span>Name</span><input name="name" autocomplete="name" placeholder="Emma Clarke" spellcheck="false"></label>
+      <label class="row"><span>Title</span><input name="title" autocomplete="organization-title" placeholder="Operations Manager"></label>
+      <label class="row"><span>Company</span><input name="company" autocomplete="organization" placeholder="Birdal Studio"></label>
       <label class="row"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" placeholder="Optional"></label>
-      <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="Optional" spellcheck="false"></label>
+      <label class="row"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="emma@example.com" spellcheck="false"></label>
       <label class="row"><span>Website</span><input name="website" autocomplete="url" placeholder="Optional" spellcheck="false" autocapitalize="off"></label>
       <div class="row" role="group" aria-labelledby="social-label"><span id="social-label">Social</span><div class="nets"></div></div>
       <label class="row" data-social="linkedin" hidden><span>LinkedIn</span><input name="linkedin" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
       <label class="row" data-social="x" hidden><span>X</span><input name="x" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
       <label class="row" data-social="instagram" hidden><span>Instagram</span><input name="instagram" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
       <label class="row" data-social="github" hidden><span>GitHub</span><input name="github" placeholder="Username or link" spellcheck="false" autocapitalize="off"></label>
+      <div class="row" data-icons role="radiogroup" aria-labelledby="icons-label" hidden><span id="icons-label">Icons</span>
+        <div class="seg"><label><input type="radio" name="iconStyle" value="color">Brand</label><label><input type="radio" name="iconStyle" value="mono">Mono</label></div>
+      </div>
       <div class="row" role="radiogroup" aria-labelledby="logo-label"><span id="logo-label">Logo</span>
         <div class="seg"><label><input type="radio" name="mark" value="none">None</label><label><input type="radio" name="mark" value="initials">Initials</label><label><input type="radio" name="mark" value="logo">Image</label></div>
       </div>
@@ -63,7 +62,7 @@
         </div>
         <small id="logo-note"></small>
       </div>
-      <div class="row" data-mark="initials logo" role="radiogroup" aria-labelledby="color"><span id="color">Color</span>
+      <div class="row" role="radiogroup" aria-labelledby="color"><span id="color">Color</span>
         <div class="swatches">
           <div class="picker" id="picker" hidden>
             <div class="area" aria-hidden="true"></div>
@@ -126,5 +125,7 @@
     </div>
   </div>
 </main>
+
+<footer class="foot"><a href="https://aytacbirdal.com/contact/">Feedback</a></footer>
 </body>
 </html>

@@ -1,7 +1,8 @@
 // Form → preview → clipboard. Your details are kept in this browser only (localStorage).
 
 const KEY = "signature";
-const SAMPLE = { ...DEFAULTS, name: "Emma Clarke", title: "Operations Manager", company: "Birdal Studio", email: "emma@example.com" };
+// The form starts empty; until something is typed, the preview shows this sample person.
+const SAMPLE = { name: "Emma Clarke", title: "Operations Manager", company: "Birdal Studio", email: "emma@example.com" };
 const MORE = [["#48484a", "Slate"], ["#2f5fd0", "Blue"], ["#3f6f8f", "Steel"], ["#4f7a3a", "Olive"], ["#8a6d3b", "Bronze"], ["#6b4a8a", "Plum"]];
 const EASE = "cubic-bezier(0.45, 0, 0.25, 1)"; // moves: one even glide, no long tail that reads as a second step
 const SOFT = "cubic-bezier(0.4, 0, 0.2, 1)"; // fades in and out
@@ -15,7 +16,7 @@ const picker = document.getElementById("picker");
 const area = picker.querySelector(".area");
 const hue = picker.querySelector("[type=range]");
 const hex = picker.querySelector(".hex input");
-const state = clean({ ...SAMPLE, ...load() });
+const state = clean(load());
 let hsv = [0, 0, 0];
 
 function load() {
@@ -36,27 +37,96 @@ for (const [value, label] of MORE) {
   palette.lastElementChild.style.setProperty("--c", value);
 }
 
-// Social icons: Bootstrap Icons (MIT, © The Bootstrap Authors). The same shapes are drawn as small
-// gray PNGs for the signature, since mail apps do not show SVG.
+// Social icons: Bootstrap Icons (MIT, © The Bootstrap Authors).
 const ICONS = {
   linkedin: "M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z",
   x: "M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z",
   instagram: "M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334",
   github: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8",
 };
-const TRIAL = new URLSearchParams(location.search).get("social"); // DENEME: ?social=text shows names instead of icons
-const iconData = TRIAL === "text" ? null : Object.fromEntries(Object.entries(ICONS).map(([k, d]) => {
-  const canvas = Object.assign(document.createElement("canvas"), { width: 32, height: 32 });
-  const ctx = canvas.getContext("2d");
-  ctx.scale(2, 2);
-  ctx.fillStyle = "#8e8e93";
-  ctx.fill(new Path2D(d));
-  return [k, canvas.toDataURL("image/png")];
-}));
-const sign = (keyed = false) => render({ ...state, icons: iconData }, keyed);
+const LINKEDIN_IN = "M4.943 13.394V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"; // LinkedIn's letters alone
+
+// In the signature each icon is a small rounded square with a white mark, like the initials square:
+// in its brand color, or in the signature's color (Mono). Mail apps do not show SVG, so it becomes a PNG,
+// twice its size to stay sharp, embedded like the logo. Browsers write bulky PNGs (Safari 1,700 characters
+// an icon), so the page writes its own: the shape is worked out once as a palette image (how much badge,
+// how much mark, per pixel), and a color only swaps the palette. About 500 characters, in every browser.
+const PX = 36;
+const shapes = {}; // network → { data: compressed pixels, pairs: [[badge, mark], …] for the palette }
+async function shape(k) {
+  const cover = (mark) => {
+    const ctx = Object.assign(document.createElement("canvas"), { width: PX, height: PX }).getContext("2d", { willReadFrequently: true });
+    ctx.scale(2, 2);
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 18, 18, 4);
+    if (!mark) ctx.fill();
+    else {
+      ctx.clip();
+      if (k === "linkedin") ctx.scale(18 / 16, 18 / 16); // the letters already sit where LinkedIn puts them
+      else ctx.translate(3.5, 3.5), ctx.scale(11 / 16, 11 / 16);
+      ctx.fill(new Path2D(k === "linkedin" ? LINKEDIN_IN : ICONS[k]));
+    }
+    return ctx.getImageData(0, 0, PX, PX).data;
+  };
+  const badgeAt = cover(false), markAt = cover(true);
+  const pairs = [], index = new Map();
+  const raw = new Uint8Array(PX * (PX + 1)); // each row starts with filter 0
+  for (let y = 0; y < PX; y++)
+    for (let x = 0; x < PX; x++) {
+      const i = 4 * (y * PX + x) + 3;
+      const a = Math.round((badgeAt[i] / 255) * 4) / 4; // 5 steps of edge softness
+      const m = a ? Math.round(Math.min(1, markAt[i] / badgeAt[i]) * 8) / 8 : 0; // 9 steps of mark
+      const id = `${a} ${m}`;
+      if (!index.has(id)) index.set(id, pairs.push([a, m]) - 1);
+      raw[y * (PX + 1) + 1 + x] = index.get(id);
+    }
+  const data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  shapes[k] = { data, pairs };
+}
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function chunk(type, body) {
+  const bytes = [...type].map((c) => c.charCodeAt(0)).concat(Array.from(body));
+  let crc = ~0;
+  for (const b of bytes) crc = CRC[(crc ^ b) & 255] ^ (crc >>> 8);
+  const u32 = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  return [...u32(body.length), ...bytes, ...u32(~crc >>> 0)];
+}
+const drawn = new Map();
+function badge(k, fill, ink) {
+  const id = `${k} ${fill} ${ink}`;
+  if (!drawn.has(id)) {
+    const { data, pairs } = shapes[k];
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const [f, n] = [rgb(fill), rgb(ink)];
+    const bytes = [
+      137, 80, 78, 71, 13, 10, 26, 10,
+      ...chunk("IHDR", [0, 0, 0, PX, 0, 0, 0, PX, 8, 3, 0, 0, 0]),
+      ...chunk("PLTE", pairs.flatMap(([, m]) => f.map((c, i) => Math.round(c + (n[i] - c) * m)))),
+      ...chunk("tRNS", pairs.map(([a]) => Math.round(a * 255))),
+      ...chunk("IDAT", data),
+      ...chunk("IEND", []),
+    ];
+    drawn.set(id, `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`);
+  }
+  return drawn.get(id);
+}
+function iconSrc(d) {
+  return Object.fromEntries(SOCIAL.filter(([k]) => d[k] && shapes[k]).map(([k, , , brand]) =>
+    [k, d.iconStyle === "mono" ? badge(k, d.color, inkOn(d.color)) : badge(k, brand, "#ffffff")]));
+}
+
+const TEXT = ["name", "title", "company", "phone", "email", "website", "initials", ...SOCIAL.map(([k]) => k)];
+const blank = () => TEXT.every((k) => !state[k]);
+const shown = () => (blank() ? { ...state, ...SAMPLE } : state);
+function sign(keyed = false) {
+  const d = shown();
+  return render({ ...d, iconSrc: iconSrc(d) }, keyed);
+}
 
 // A button per network; pressing one opens its row. Closing the row clears it.
 const nets = form.querySelector(".nets");
+const iconRow = form.querySelector("[data-icons]");
+const colorRow = document.getElementById("color").parentElement;
 for (const [k, label] of SOCIAL) {
   nets.insertAdjacentHTML("beforeend", `<button type="button" data-net="${k}" aria-label="${label}" title="${label}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[k]}"/></svg></button>`);
   const row = form.querySelector(`[data-social=${k}]`);
@@ -105,17 +175,48 @@ logoRow.addEventListener("drop", (e) => {
 });
 
 function use(logo, w = 0, h = 0, name = "") {
+  if (!logo) source = null;
   Object.assign(state, { logo, logoW: w, logoH: h, logoName: name });
   update();
 }
 
 // Gmail refuses signatures over 10,000 characters, and an embedded image is written out as text (base64).
-// So the logo gets at most 7,000 of them, leaving room for the rest of the signature.
+// So the logo gets at most 7,000 of them, and the whole signature stays under 9,000 (Gmail rewrites the code a little).
 const BUDGET = 7000;
+const LIMIT = 9000;
 
 // Kept at twice the size it shows (at most 240 × 104), so it stays sharp on high-resolution screens.
 // First choice is a lossless PNG. If that is too long: JPEG on white, a little softer each try, then a smaller copy.
 // The logo always shows at the same size in the signature; only the detail behind it changes.
+function encode(img, budget) {
+  const w = img.naturalWidth || 240;
+  const h = img.naturalHeight || 104;
+  let best;
+  for (const scale of [2, 1.5, 1]) {
+    const k = Math.min(1, (120 * scale) / w, (52 * scale) / h);
+    const draw = (white) => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
+      const ctx = canvas.getContext("2d");
+      if (white) ctx.fillStyle = "#fff", ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    };
+    const tries = [[draw(false), "image/png"]];
+    const flat = draw(true);
+    for (const q of [0.9, 0.8, 0.7]) tries.push([flat, "image/jpeg", q]);
+    for (const [canvas, type, q] of tries) {
+      const data = canvas.toDataURL(type, q);
+      if (!best || data.length < best[0].length) best = [data, canvas.width, canvas.height];
+      if (data.length <= budget) return [data, canvas.width, canvas.height];
+    }
+  }
+  return best;
+}
+
+// The image as chosen, kept while the page is open: a smaller copy is always made from it, not from a copy.
+let source = null;
+
 // Any image the browser can open works, SVG too.
 async function readFile(file) {
   if (!file.type.startsWith("image/")) return tell(t("Choose an image file."), true);
@@ -124,37 +225,32 @@ async function readFile(file) {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const w = img.naturalWidth || 240;
-    const h = img.naturalHeight || 104;
-    let best;
-    for (const scale of [2, 1.5, 1]) {
-      const k = Math.min(1, (120 * scale) / w, (52 * scale) / h);
-      const draw = (white) => {
-        const canvas = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
-        const ctx = canvas.getContext("2d");
-        if (white) ctx.fillStyle = "#fff", ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        return canvas;
-      };
-      const tries = [[draw(false), "image/png"]];
-      const flat = draw(true);
-      for (const q of [0.9, 0.8, 0.7]) tries.push([flat, "image/jpeg", q]);
-      for (const [canvas, type, q] of tries) {
-        const data = canvas.toDataURL(type, q);
-        if (!best || data.length < best[0].length) best = [data, canvas.width, canvas.height];
-        if (data.length <= BUDGET) { best = [data, canvas.width, canvas.height]; break; }
-      }
-      if (best[0].length <= BUDGET) break;
-    }
-    use(...best, file.name);
-    const shown = preview.querySelector("img");
-    tell(shown && w < 2 * shown.width ? t("Tip: a larger image looks sharper on high-resolution screens.") : "");
+    source = img;
+    use(...encode(img, BUDGET), file.name);
+    const mark = preview.querySelector("[data-c=mark] img");
+    if (!tooLong) tell(mark && img.naturalWidth < 2 * mark.width ? t("Tip: a larger image looks sharper on high-resolution screens.") : "");
   } catch {
     tell(t("Couldn’t open this image. Try a PNG or JPG."), true);
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+// More icons or a longer text leave the logo less room: it is made a little smaller, never larger.
+// If even the smallest copy is too long, say so: Outlook and Apple Mail still take it, Gmail would not.
+let tooLong = false;
+async function fit() {
+  if (state.mark !== "logo" || !state.logo || blank()) return;
+  const over = sign().html.length - LIMIT;
+  if (over <= 0) return tooLong && (tooLong = false, tell(""));
+  const logo = state.logo;
+  let img = source;
+  if (!img) (img = new Image()).src = logo, await img.decode();
+  if (logo !== state.logo) return; // changed meanwhile
+  const [data, w, h] = encode(img, logo.length - over);
+  if (data.length < logo.length) return use(data, w, h, state.logoName);
+  if (!tooLong) tell(t("Too long for Gmail. Try fewer icons or a simpler logo."), true);
+  tooLong = true;
 }
 function tell(text, warn = false) {
   note.textContent = text;
@@ -181,13 +277,15 @@ function setMode(button) {
   const r = Math.hypot(Math.max(x, m.width - x), Math.max(y, m.height - y));
   mail.classList.add("switching"); // no color fades inside the circle
   const t = document.startViewTransition(apply);
-  t.ready.then(() =>
-    document.documentElement.animate(
-      // Starts at the button's size and at speed, so the press answers at once; slows as it reaches the far corner.
-      { clipPath: [`circle(${b.width / 2}px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-      { duration: 560, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", pseudoElement: "::view-transition-new(mail)" },
-    ),
-  ).catch(() => {});
+  const root = document.documentElement;
+  root.style.setProperty("--x", `${x}px`);
+  root.style.setProperty("--y", `${y}px`);
+  // Starts at the button's size and at speed, so the press answers at once; slows as it reaches the far corner.
+  const reveal = { duration: 560, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "forwards" };
+  t.ready.then(() => {
+    root.animate({ clipPath: [`circle(${b.width / 2}px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { ...reveal, pseudoElement: "::view-transition-new(mail)" });
+    root.animate({ "--reveal": [`${b.width / 2}px`, `${r}px`] }, { ...reveal, pseudoElement: "::view-transition-old(mail)" });
+  }).catch(() => {});
   t.finished.finally(() => mail.classList.remove("switching"));
 }
 
@@ -265,7 +363,7 @@ function setColor(color) {
 // Reset: back to the sample. The icon turns once, so the click is felt.
 const reset = document.getElementById("reset");
 reset.addEventListener("click", () => {
-  Object.assign(state, SAMPLE);
+  Object.assign(state, DEFAULTS);
   showPicker(false);
   fill();
   for (const row of form.querySelectorAll("[data-social]")) row.hidden = !state[row.dataset.social];
@@ -287,20 +385,25 @@ function update(animate = true) {
     for (const a of stage.getAnimations({ subtree: true })) if (a.id === "move") a.cancel();
     glide(before, measure());
   }
-  form.elements.initials.placeholder = initials(state.name);
+  form.elements.initials.placeholder = initials(shown().name);
   fileName.textContent = state.logo ? state.logoName || "Logo" : t("Any image");
   fileName.classList.toggle("empty", !state.logo);
   choose.textContent = t(state.logo ? "Remove" : "Choose");
   for (const radio of form.elements.mark) radio.checked = radio.value === state.mark;
   for (const row of form.querySelectorAll("[data-mark]")) row.hidden = !row.dataset.mark.split(" ").includes(state.mark);
+  const social = SOCIAL.some(([k]) => !form.querySelector(`[data-social=${k}]`).hidden);
+  iconRow.hidden = !social;
+  for (const radio of form.elements.iconStyle) radio.checked = radio.value === state.iconStyle;
+  colorRow.hidden = state.mark === "none" && !(social && state.iconStyle === "mono");
   for (const b of nets.children) b.setAttribute("aria-pressed", !form.querySelector(`[data-social=${b.dataset.net}]`).hidden);
   for (const radio of form.elements.color) radio.checked = radio.value === state.color;
   for (const b of palette.children) b.setAttribute("aria-pressed", b.dataset.color === state.color);
   more.classList.toggle("on", !PRESETS.some(([c]) => c === state.color));
   more.style.setProperty("--c", state.color);
-  reset.disabled = Object.keys(DEFAULTS).every((k) => state[k] === SAMPLE[k]);
+  reset.disabled = Object.keys(DEFAULTS).every((k) => state[k] === DEFAULTS[k]);
   picker.style.setProperty("--c", state.color);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  fit().catch(() => {});
 }
 
 // Where the square and each line are drawn right now (moving ones included), relative to the stage.
@@ -391,8 +494,8 @@ function copyAttributes(cur, node) {
 
 // Rich copy keeps the look for pasting into mail apps; "Copy HTML" gives the source.
 async function copy(rich, button) {
+  if (blank()) return say(t("Fill in your details first."), true);
   const { html, text } = sign();
-  if (!html) return say(t("Nothing to copy yet."), true);
   const parts = rich ? { "text/html": html, "text/plain": text } : { "text/plain": html };
   try {
     const blobs = Object.fromEntries(Object.entries(parts).map(([type, s]) => [type, new Blob([s], { type })]));
@@ -467,3 +570,4 @@ tabs.classList.add("ready"); // the pill glides only after its first placement
 addEventListener("resize", () => place(tabs.querySelector("[aria-pressed=true]")));
 
 update(false);
+Promise.all(SOCIAL.map(([k]) => shape(k))).then(() => update(false));

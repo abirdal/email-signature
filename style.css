@@ -23,9 +23,11 @@ button, input { font: inherit; color: inherit; }
 
 .top { display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid var(--line); }
 .brand { font-weight: 600; letter-spacing: -0.01em; }
-.top nav { display: flex; gap: 20px; }
-.top a, .top button { color: var(--muted); font: inherit; font-size: 14px; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.2s; }
-.top a:hover, .top button:hover { color: var(--text); }
+.top button { color: var(--muted); font: inherit; font-size: 14px; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.2s; }
+.top button:hover { color: var(--text); }
+.foot { display: flex; justify-content: center; padding-top: 56px; }
+.foot a { color: var(--muted); font-size: 13px; text-decoration: none; transition: color 0.2s; }
+.foot a:hover { color: var(--text); }
 
 .hero { padding: 40px 0 28px; }
 h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.03em; }
@@ -166,6 +168,10 @@ h1 { font: 600 clamp(30px, 4vw, 44px)/1.08 -apple-system, "SF Pro Display", "Seg
 .mail.dark .mode button:hover, .mail.dark .mode [aria-checked=true] { color: #f5f5f7; }
 .mail.switching, .mail.switching .body, .mail.switching .body *, .mail.switching .body *::before { transition: none !important; }
 ::view-transition-old(mail), ::view-transition-new(mail) { animation: none; mix-blend-mode: normal; }
+/* The old look is hidden inside the growing circle too. Otherwise its soft rounded edge shows through
+   the new one's at the corners, a faint light rim until the switch ends. */
+@property --reveal { syntax: "<length>"; inherits: false; initial-value: 0px; }
+::view-transition-old(mail) { mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--reveal) - 2px), #000 var(--reveal)); }
 /* The switch is its own layer, live from the first frame: the thumb moves the moment you press */
 .mode { view-transition-name: mode; }
 ::view-transition-group(mode), ::view-transition-new(mode) { animation: none; }
