@@ -12,7 +12,6 @@ const TR = {
   "Holds up in Outlook, Gmail and Apple Mail. Free, open source, nothing leaves your browser.": "Outlook, Gmail ve Apple Mail’de bozulmaz. Ücretsiz, açık kaynak, bilgileriniz tarayıcınızdan çıkmaz.",
   "A clean email signature: a square with initials, a thin line, then name, title and contact details.": "Sade bir e-posta imzası: baş harfli bir kare, ince bir çizgi, ardından ad, unvan ve iletişim bilgileri.",
   // The page
-  "Email Signature": "E-posta İmzası",
   "Feedback": "Geri bildirim",
   "Source ↗": "Kaynak ↗",
   "A signature that looks the same everywhere.": "Her e-postada aynı görünen imza.",
