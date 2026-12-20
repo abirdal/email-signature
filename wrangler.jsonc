@@ -1,0 +1,9 @@
+// Cloudflare Workers: serves this folder as static files. No build step, no server code.
+// Deploy command: npx wrangler deploy (files listed in .assetsignore are not published)
+{
+  "name": "email-signature",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "."
+  }
+}
