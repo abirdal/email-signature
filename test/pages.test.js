@@ -43,7 +43,7 @@ test("titles and descriptions fit in a search result", () => {
 test("the Turkish page loads its files from one folder up and links back to English", () => {
   for (const f of ["style.css", "signature.js", "i18n.js", "app.js", "favicon.svg"]) assert.ok(tr.includes(`"../${f}"`), f);
   assert.match(tr, /<a id="lang" href="\.\.\/" hreflang="en" lang="en">English<\/a>/);
-  assert.match(en, /<a id="lang" href="tr\/" hreflang="tr" lang="tr">Türkçe<\/a>/);
+  assert.match(en, /<a id="lang" href="tr\/" hreflang="tr">Turkish<\/a>/);
 });
 
 test("no English is left on the Turkish page", () => {

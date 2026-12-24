@@ -12,7 +12,7 @@ function build(html) {
     .replace('<html lang="en">', '<html lang="tr">')
     // The page's own files sit one folder up.
     .replace(/(href|src)="(?!https?:|\/|#)([^"]+)"/g, '$1="../$2"')
-    .replace('<a id="lang" href="../tr/" hreflang="tr" lang="tr">Türkçe</a>', '<a id="lang" href="../" hreflang="en" lang="en">English</a>')
+    .replace('<a id="lang" href="../tr/" hreflang="tr">Turkish</a>', '<a id="lang" href="../" hreflang="en" lang="en">English</a>')
     .replace(`<link rel="canonical" href="${SITE}">`, `<link rel="canonical" href="${SITE}tr/">`)
     .replace(`<meta property="og:url" content="${SITE}">`, `<meta property="og:url" content="${SITE}tr/">`)
     .replace('<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="tr_TR">', '<meta property="og:locale" content="tr_TR">\n<meta property="og:locale:alternate" content="en_US">')
