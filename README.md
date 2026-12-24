@@ -1,7 +1,9 @@
 # Email Signature
 
 **A signature that looks the same everywhere.**
-Fill in your details, copy, paste. It holds up in Outlook, Gmail and Apple Mail.
+Fill in your details, copy, paste. Made for Gmail, Apple Mail and Outlook.
+
+**[Use it at sign.aytacbirdal.com](https://sign.aytacbirdal.com/)** · [Türkçe](https://sign.aytacbirdal.com/tr/)
 
 ![Two signatures made with it: Classic and Compact](og.png)
 
@@ -20,7 +22,7 @@ Free and open source. No account, no ads, no tracking. Nothing leaves your brows
 
 ## Run it
 
-Open `index.html` in a browser. No build step, no dependencies. The whole page is about 24 KB gzipped.
+Open `index.html` in a browser. No build step, no dependencies. The whole page is about 26 KB gzipped.
 
 The Turkish page, `tr/index.html`, is made from `index.html` and `i18n.js`. After changing either, run `npm run tr`; a test fails until you do.
 
@@ -39,6 +41,7 @@ Needs Node 20 or later. The tests cover the signature itself (escaping, initials
 | `i18n.js` | Turkish text |
 | `scripts/tr.js` | Makes the Turkish page |
 | `style.css` | The page |
+| `wrangler.jsonc`, `_headers` | Hosting on Cloudflare; not needed to run it yourself |
 
 ## Feedback
 
