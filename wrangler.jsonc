@@ -3,6 +3,10 @@
 {
   "name": "email-signature",
   "compatibility_date": "2026-12-20",
+  // The only public address: no workers.dev or preview copies.
+  "routes": [{ "pattern": "sign.aytacbirdal.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "."
   }

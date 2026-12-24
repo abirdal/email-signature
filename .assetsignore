@@ -9,3 +9,5 @@ LICENSE
 scripts
 test
 .wrangler
+package-lock.json
+node_modules
